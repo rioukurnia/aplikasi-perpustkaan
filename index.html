@@ -331,7 +331,8 @@
       'id-card': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.6-1.5 1.8-2 3-2s2.4.5 3 2"/><line x1="14" x2="19" y1="10" y2="10"/><line x1="14" x2="18" y1="14" y2="14"/></svg>',
       'palette': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
       'sun': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
-      'moon': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+      'moon': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      'zap': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
     };
 
     function getIconHTML(name, extraClass = 'w-4 h-4') {
@@ -429,14 +430,15 @@
       eksemplarKondisi: '',
       sirkulasiTab: 'pinjam',
       selectedAnggotaId: '',
-      loanCartEksemplarIds: [],
+      selectedSingleEksId: '',
+      loanDays: 7,
       returnSearch: '',
       anggotaSearch: '',
       anggotaTipe: '',
       anggotaKelas: '',
-      cetakMode: 'buku',
+      cetakMode: 'anggota',
       cetakKelasFilter: '',
-      cetakIncludeBack: true,
+      cetakIncludeBack: false,
       laporanTab: 'stok'
     };
 
@@ -699,62 +701,45 @@
             background-color: #273549 !important;
           }
           body.theme-dark #print-area,
-          body.theme-dark #print-area * {
+          body.theme-dark #print-area *,
+          body.theme-dark .member-card-surface,
+          body.theme-dark .member-card-surface * {
             color: #0f172a;
+          }
+          body.theme-dark .member-card-surface .bg-white,
+          body.theme-dark #print-area .bg-white {
+            background-color: #ffffff !important;
+          }
+          body.theme-dark .member-card-surface .bg-slate-50,
+          body.theme-dark #print-area .bg-slate-50 {
+            background-color: #f8fafc !important;
+          }
+          body.theme-dark .member-card-surface .bg-slate-800 {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+          }
+          body.theme-dark .member-card-surface .bg-gradient-to-r,
+          body.theme-dark .member-card-surface .bg-gradient-to-r * {
+            color: #ffffff !important;
+          }
+          body.theme-dark .member-card-surface .text-slate-900,
+          body.theme-dark #print-area .text-slate-900 {
+            color: #0f172a !important;
+          }
+          body.theme-dark .member-card-surface .text-slate-800,
+          body.theme-dark #print-area .text-slate-800 {
+            color: #1e293b !important;
+          }
+          body.theme-dark .member-card-surface .text-slate-700,
+          body.theme-dark #print-area .text-slate-700 {
+            color: #334155 !important;
+          }
+          body.theme-dark .member-card-surface .text-slate-600,
+          body.theme-dark #print-area .text-slate-600 {
+            color: #475569 !important;
           }
         ` : ''}
       `;
-    }
-
-    function changeThemeColor(warna) {
-      if (!THEME_PALETTES[warna]) return;
-      DB.tema.warna = warna;
-      saveDB();
-      renderCurrentRoute();
-      showToast(`Warna tema diubah ke ${THEME_PALETTES[warna].name}.`, 'success');
-    }
-
-    function changeThemeMode(mode) {
-      DB.tema.mode = mode === 'dark' ? 'dark' : 'light';
-      saveDB();
-      renderCurrentRoute();
-      showToast(`Tampilan diubah ke ${DB.tema.mode === 'dark' ? 'Mode Gelap' : 'Mode Terang'}.`, 'info');
-    }
-
-    function toggleDarkModeQuick() {
-      changeThemeMode(DB.tema && DB.tema.mode === 'dark' ? 'light' : 'dark');
-    }
-
-    function selectLogoPreset(presetKey) {
-      if (!LOGO_PRESETS[presetKey]) return;
-      DB.profilSekolah.logo_type = 'preset';
-      DB.profilSekolah.logo_preset = presetKey;
-      saveDB();
-      renderCurrentRoute();
-      showToast(`Logo sekolah diubah ke ikon "${LOGO_PRESETS[presetKey].label}".`, 'success');
-    }
-
-    function handleLogoFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      if (!file.name.toLowerCase().endsWith('.svg') && file.type !== 'image/svg+xml') {
-        showToast('Gunakan file vektor .SVG agar ringan dan tajam saat dicetak.', 'warning');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = String(e.target.result || '');
-        if (!text.includes('<svg')) {
-          showToast('File SVG tidak valid.', 'error');
-          return;
-        }
-        DB.profilSekolah.logo_type = 'svg';
-        DB.profilSekolah.logo_svg = sanitizeInlineSvg(text);
-        saveDB();
-        renderCurrentRoute();
-        showToast('Logo SVG sekolah berhasil dipasang!', 'success');
-      };
-      reader.readAsText(file);
     }
 
     function saveSchoolSettings(e) {
@@ -769,7 +754,7 @@
       DB.profilSekolah.nama_sekolah = nama || 'SD NEGERI 01 NUSANTARA';
       DB.profilSekolah.npsn = npsn;
       DB.profilSekolah.alamat_sekolah = alamat;
-      DB.profilSekolah.kepala_perpus = kepala || 'Kepala Perpustakaan';
+      DB.profilSekolah.kepala_perpus = kepala;
       DB.profilSekolah.nip_kepala = nip;
 
       if (logoUrl) {
@@ -777,21 +762,66 @@
         DB.profilSekolah.logo_url = logoUrl;
       } else if (DB.profilSekolah.logo_type === 'url') {
         DB.profilSekolah.logo_type = 'preset';
-        DB.profilSekolah.logo_url = '';
       }
 
       saveDB();
       renderCurrentRoute();
-      showToast('Identitas sekolah dan pengaturan berhasil disimpan!', 'success');
+      showToast('Identitas sekolah dan logo berhasil diperbarui!', 'success');
     }
 
-    function getNextId(list, key) {
-      if (!list || list.length === 0) return 1;
-      return Math.max(...list.map(item => Number(item[key]) || 0)) + 1;
+    function selectLogoPreset(presetKey) {
+      DB.profilSekolah.logo_type = 'preset';
+      DB.profilSekolah.logo_preset = presetKey;
+      DB.profilSekolah.logo_url = '';
+      saveDB();
+      renderCurrentRoute();
+      showToast('Logo emblem sekolah diperbarui.', 'info');
+    }
+
+    function handleLogoFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.svg') && file.type !== 'image/svg+xml') {
+        showToast('Harap unggah file logo berformat vektor .SVG', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = String(e.target.result || '');
+        if (!content.includes('<svg')) {
+          showToast('File SVG tidak valid.', 'error');
+          return;
+        }
+        DB.profilSekolah.logo_type = 'svg';
+        DB.profilSekolah.logo_svg = sanitizeInlineSvg(content);
+        DB.profilSekolah.logo_url = '';
+        saveDB();
+        renderCurrentRoute();
+        showToast('Logo SVG sekolah berhasil dipasang!', 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function changeThemeMode(mode) {
+      DB.tema.mode = mode === 'dark' ? 'dark' : 'light';
+      saveDB();
+      renderCurrentRoute();
+    }
+
+    function toggleDarkModeQuick() {
+      const next = (DB.tema && DB.tema.mode === 'dark') ? 'light' : 'dark';
+      changeThemeMode(next);
+    }
+
+    function changeThemeColor(colorKey) {
+      if (!THEME_PALETTES[colorKey]) return;
+      DB.tema.warna = colorKey;
+      saveDB();
+      renderCurrentRoute();
     }
 
     // =========================================================================
-    // 3. FUNGSI UTILITAS & BANTUAN
+    // 3. FUNGSI UTILITAS & BANTUAN UMUM
     // =========================================================================
     function escapeHTML(str) {
       if (str === null || str === undefined) return '';
@@ -803,157 +833,208 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getNextId(arr, key) {
+      if (!arr || arr.length === 0) return 1;
+      return Math.max(...arr.map(item => Number(item[key]) || 0)) + 1;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(dateStr, days) {
+      const base = dateStr ? new Date(dateStr + 'T00:00:00') : new Date();
+      base.setDate(base.getDate() + Number(days || 0));
+      const y = base.getFullYear();
+      const m = String(base.getMonth() + 1).padStart(2, '0');
+      const d = String(base.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function formatRupiah(num) {
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
     }
 
-    function getTodayISO() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+    function diffDays(dateEarlierStr, dateLaterStr) {
+      const a = new Date(dateEarlierStr + 'T00:00:00');
+      const b = new Date(dateLaterStr + 'T00:00:00');
+      return Math.floor((b - a) / (1000 * 60 * 60 * 24));
     }
 
-    function addDaysISO(dateISO, days) {
-      const parts = dateISO.split('-').map(Number);
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
-      d.setDate(d.getDate() + days);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function diffDays(dateStartISO, dateEndISO) {
-      const p1 = dateStartISO.split('-').map(Number);
-      const p2 = dateEndISO.split('-').map(Number);
-      const d1 = new Date(p1[0], p1[1] - 1, p1[2]);
-      const d2 = new Date(p2[0], p2[1] - 1, p2[2]);
-      return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+    function getOverdueItems() {
+      const today = getTodayISO();
+      const list = [];
+      DB.peminjaman.forEach(pem => {
+        if (pem.status_transaksi !== 'Berjalan') return;
+        if (pem.tanggal_jatuh_tempo >= today) return;
+        const anggota = DB.anggota.find(a => a.id_anggota === pem.id_anggota);
+        const details = DB.detail_peminjaman.filter(d => d.id_peminjaman === pem.id_peminjaman && !d.tanggal_kembali);
+        details.forEach(det => {
+          const eks = DB.eksemplar.find(e => e.id_eksemplar === det.id_eksemplar);
+          const buku = eks ? DB.buku.find(b => b.id_buku === eks.id_buku) : null;
+          list.push({
+            pem,
+            det,
+            eks,
+            buku,
+            anggota,
+            hariTerlambat: diffDays(pem.tanggal_jatuh_tempo, today)
+          });
+        });
+      });
+      return list.sort((a, b) => b.hariTerlambat - a.hariTerlambat);
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const colors = {
+      if (!container) return;
+      const styles = {
         success: 'bg-emerald-600 text-white border-emerald-700',
         error: 'bg-rose-600 text-white border-rose-700',
         warning: 'bg-amber-500 text-slate-950 border-amber-600',
         info: 'bg-slate-900 text-white border-slate-800'
       };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
-      container.appendChild(toast);
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 250);
-      }, 3400);
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
     }
 
-    function playBeep(type = 'success') {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        if (type === 'success') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.12);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, ctx.currentTime);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.22);
-        }
-      } catch (e) {
-        // Abaikan jika browser memblokir audio otomatis
+    function generateFallbackBarcodeSVG(code, height = 34) {
+      const str = String(code || '000000');
+      let x = 4;
+      const rects = [];
+      rects.push(`<rect x="${x}" y="2" width="2" height="${height}" fill="#0f172a"/>`);
+      x += 4;
+      rects.push(`<rect x="${x}" y="2" width="1" height="${height}" fill="#0f172a"/>`);
+      x += 3;
+
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        const w1 = (c % 2) + 1;
+        const g1 = ((c >> 1) % 2) + 1;
+        const w2 = ((c >> 2) % 3) + 1;
+        const g2 = ((c >> 4) % 2) + 1;
+        rects.push(`<rect x="${x}" y="2" width="${w1}" height="${height}" fill="#0f172a"/>`);
+        x += w1 + g1;
+        rects.push(`<rect x="${x}" y="2" width="${w2}" height="${height}" fill="#0f172a"/>`);
+        x += w2 + g2;
       }
+
+      rects.push(`<rect x="${x}" y="2" width="2" height="${height}" fill="#0f172a"/>`);
+      x += 4;
+      rects.push(`<rect x="${x}" y="2" width="1" height="${height}" fill="#0f172a"/>`);
+      x += 5;
+
+      return { width: x, rects: rects.join('') };
     }
 
     function renderAllBarcodes() {
-      document.querySelectorAll('.barcode-svg').forEach(svg => {
-        const code = svg.getAttribute('data-code');
-        const height = Number(svg.getAttribute('data-height')) || 36;
+      document.querySelectorAll('svg.barcode-svg').forEach(svg => {
+        const code = svg.getAttribute('data-code') || '';
+        const h = Number(svg.getAttribute('data-height')) || 34;
         if (!code) return;
-        if (typeof window.JsBarcode === 'function') {
-          try {
-            window.JsBarcode(svg, code, {
+        try {
+          if (typeof JsBarcode === 'function') {
+            JsBarcode(svg, code, {
               format: 'CODE128',
-              lineColor: '#0f172a',
-              width: 1.6,
-              height: height,
               displayValue: false,
-              margin: 0
+              height: h,
+              margin: 2,
+              width: 1.6,
+              lineColor: '#0f172a',
+              background: 'transparent'
             });
             return;
-          } catch (err) {
-            // Lanjut ke fallback vektor
           }
+        } catch (e) {
+          // Gunakan fallback vektor jika JsBarcode gagal
         }
-        // Fallback vektor barcode otomatis jika CDN offline
-        let bars = '';
-        let x = 2;
-        for (let i = 0; i < code.length; i++) {
-          const charCode = code.charCodeAt(i);
-          const w1 = (charCode % 2) + 1;
-          const w2 = ((charCode >> 1) % 2) + 1;
-          bars += `<rect x="${x}" y="0" width="${w1}" height="${height}" fill="#0f172a" />`;
-          x += w1 + 1.5;
-          bars += `<rect x="${x}" y="0" width="${w2}" height="${height}" fill="#0f172a" />`;
-          x += w2 + 2;
-        }
-        svg.setAttribute('viewBox', `0 0 ${Math.max(x + 2, 60)} ${height}`);
-        svg.innerHTML = bars;
+        const fb = generateFallbackBarcodeSVG(code, h);
+        svg.setAttribute('viewBox', `0 0 ${fb.width} ${h + 4}`);
+        svg.innerHTML = fb.rects;
       });
     }
 
-    function getOverdueItems() {
-      const today = getTodayISO();
-      const results = [];
-      DB.peminjaman.forEach(pem => {
-        if (pem.status_transaksi !== 'Berjalan') return;
-        const telat = diffDays(pem.tanggal_jatuh_tempo, today);
-        if (telat > 0) {
-          const anggota = DB.anggota.find(a => a.id_anggota === pem.id_anggota);
-          const dets = DB.detail_peminjaman.filter(d => d.id_peminjaman === pem.id_peminjaman && !d.tanggal_kembali);
-          dets.forEach(det => {
-            const eks = DB.eksemplar.find(e => e.id_eksemplar === det.id_eksemplar);
-            const buku = eks ? DB.buku.find(b => b.id_buku === eks.id_buku) : null;
-            results.push({
-              pem,
-              det,
-              eks,
-              buku,
-              anggota,
-              hariTerlambat: telat
-            });
-          });
-        }
-      });
-      return results.sort((a, b) => b.hariTerlambat - a.hariTerlambat);
+    function openStandalonePrintTab(elementId, docTitle) {
+      const target = document.getElementById(elementId);
+      if (!target) {
+        showToast('Area cetak tidak ditemukan.', 'error');
+        return;
+      }
+      const printWin = window.open('', '_blank', 'width=900,height=700');
+      if (!printWin) {
+        showToast('Pop-up diblokir browser. Gunakan tombol Cetak biasa.', 'warning');
+        window.print();
+        return;
+      }
+      const clone = target.cloneNode(true);
+      printWin.document.open();
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${escapeHTML(docTitle || 'Cetak Dokumen SIPERPUS SD')}</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <style>
+            @media print {
+              * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+              body { background: #fff !important; padding: 8mm; }
+              .no-print-tab { display: none !important; }
+            }
+            body { font-family: sans-serif; background: #f8fafc; padding: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="no-print-tab mb-4 flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-bold text-slate-700">${escapeHTML(docTitle || 'Pratinjau Cetak')}</span>
+            <button onclick="window.print()" class="px-4 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg cursor-pointer">Cetak Sekarang</button>
+          </div>
+          <div class="bg-white p-4 rounded-xl">${clone.innerHTML}</div>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
     // =========================================================================
-    // 4. ROUTING SPA & NAVIGASI HEADER
+    // 4. NAVIGASI & ROUTER SPA
     // =========================================================================
-    const ROUTES = [
+    const NAV_ITEMS = [
       { hash: '#/dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
       { hash: '#/katalog', label: 'Katalog Buku', icon: 'book' },
-      { hash: '#/eksemplar', label: 'Eksemplar Fisik', icon: 'layers' },
-      { hash: '#/sirkulasi', label: 'Sirkulasi', icon: 'repeat' },
+      { hash: '#/eksemplar', label: 'Eksemplar', icon: 'layers' },
+      { hash: '#/sirkulasi', label: 'Sirkulasi Pinjam', icon: 'repeat' },
       { hash: '#/anggota', label: 'Anggota & Kartu', icon: 'users' },
       { hash: '#/cetak', label: 'Cetak Kartu & Label', icon: 'printer' },
       { hash: '#/laporan', label: 'Laporan', icon: 'file-text' },
       { hash: '#/master', label: 'Master Data', icon: 'settings' }
     ];
+
+    function renderOfficerDropdown() {
+      const sel = document.getElementById('active-officer-select');
+      if (!sel) return;
+      sel.innerHTML = DB.petugas.map(p =>
+        `<option value="${p.id_petugas}" ${Number(DB.activePetugasId) === p.id_petugas ? 'selected' : ''}>${escapeHTML(p.nama_petugas)}</option>`
+      ).join('');
+    }
+
+    function changeActiveOfficer(idVal) {
+      DB.activePetugasId = Number(idVal);
+      saveDB();
+      const officer = DB.petugas.find(p => p.id_petugas === DB.activePetugasId);
+      if (officer) showToast(`Petugas aktif: ${officer.nama_petugas}`, 'info');
+    }
 
     function navigateTo(hash) {
       if (window.location.hash === hash) {
@@ -963,62 +1044,37 @@
       }
     }
 
-    function changeActiveOfficer(idStr) {
-      DB.activePetugasId = Number(idStr);
-      saveDB();
-      const officer = DB.petugas.find(p => p.id_petugas === DB.activePetugasId);
-      if (officer) {
-        showToast(`Petugas aktif diganti ke: ${officer.nama_petugas}`, 'info');
-      }
-    }
-
-    function renderOfficerSelect() {
-      const sel = document.getElementById('active-officer-select');
-      if (!sel) return;
-      sel.innerHTML = DB.petugas.map(p => `
-        <option value="${p.id_petugas}" ${p.id_petugas === DB.activePetugasId ? 'selected' : ''}>
-          ${escapeHTML(p.nama_petugas)}
-        </option>
-      `).join('');
-    }
-
-    function renderNavigation(currentHash) {
+    function renderNavigation() {
+      const current = window.location.hash || '#/dashboard';
       const nav = document.getElementById('main-nav');
       if (!nav) return;
-      nav.innerHTML = ROUTES.map(r => {
-        const active = currentHash === r.hash;
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = current === item.hash;
         return `
-          <button
-            type="button"
-            onclick="navigateTo('${r.hash}')"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl whitespace-nowrap transition cursor-pointer ${
+          <a
+            href="${item.hash}"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl whitespace-nowrap transition ${
               active
                 ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }"
           >
-            ${getIconHTML(r.icon, 'w-4 h-4')}
-            <span>${r.label}</span>
-          </button>
+            ${getIconHTML(item.icon, 'w-4 h-4')}
+            <span>${escapeHTML(item.label)}</span>
+          </a>
         `;
       }).join('');
     }
 
     function renderCurrentRoute() {
-      let hash = window.location.hash || '#/dashboard';
-      if (!ROUTES.some(r => r.hash === hash)) {
-        hash = '#/dashboard';
-      }
-      renderOfficerSelect();
-      renderNavigation(hash);
+      const hash = window.location.hash || '#/dashboard';
+      renderOfficerDropdown();
+      renderNavigation();
 
       const container = document.getElementById('app-content');
       if (!container) return;
 
       switch (hash) {
-        case '#/dashboard':
-          container.innerHTML = viewDashboard();
-          break;
         case '#/katalog':
           container.innerHTML = viewKatalog();
           break;
@@ -1040,140 +1096,144 @@
         case '#/master':
           container.innerHTML = viewMaster();
           break;
+        case '#/dashboard':
         default:
           container.innerHTML = viewDashboard();
+          break;
       }
 
       renderAllBarcodes();
     }
 
     // =========================================================================
-    // 5. SISTEM PEMINDAI BARCODE TERINTEGRASI (KAMERA + USB + SIMULASI)
+    // 5. PEMINDAI BARCODE TERINTEGRASI (KAMERA + USB + SIMULASI)
     // =========================================================================
-    const SCANNER_STATE = {
+    let html5QrInstance = null;
+    let isCameraRunning = false;
+    let SCANNER_CONTEXT = {
       mode: 'universal',
-      html5QrCode: null,
-      isRunning: false
+      onScan: null
     };
 
-    function openUniversalScanner() {
-      openBarcodeScanner(
-        'universal',
-        'Scan Barcode Universal (Buku / Kartu Anggota / ISBN)',
-        'Pindai kode inventaris buku, NIS/NIP kartu anggota, atau ISBN buku'
-      );
+    function playBeep(type = 'success') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = type === 'success' ? 'sine' : 'sawtooth';
+        osc.frequency.value = type === 'success' ? 880 : 240;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
     }
 
-    function openBarcodeScanner(mode, title, subtitle) {
-      SCANNER_STATE.mode = mode || 'universal';
-      document.getElementById('scanner-modal-title').textContent = title || 'Pemindai Barcode Perpustakaan';
-      document.getElementById('scanner-modal-subtitle').textContent = subtitle || 'Gunakan kamera, scanner USB, atau simulasi';
+    function openUniversalScanner() {
+      SCANNER_CONTEXT = { mode: 'universal', onScan: null };
+      document.getElementById('scanner-modal-title').textContent = 'Pemindai Barcode Universal';
+      document.getElementById('scanner-modal-subtitle').textContent = 'Pindai kode buku (INV-...), kartu anggota (NIS), atau ISBN';
       document.getElementById('universal-scan-result').classList.add('hidden');
       document.getElementById('universal-scan-result').innerHTML = '';
+      openScannerModalUI();
+    }
 
-      renderSimulationChips();
+    function openContextualScanner(title, subtitle, onScanCallback) {
+      SCANNER_CONTEXT = { mode: 'contextual', onScan: onScanCallback };
+      document.getElementById('scanner-modal-title').textContent = title;
+      document.getElementById('scanner-modal-subtitle').textContent = subtitle;
+      document.getElementById('universal-scan-result').classList.add('hidden');
+      openScannerModalUI();
+    }
 
+    function openScannerModalUI() {
+      renderScannerSimulationChips();
       const modal = document.getElementById('scanner-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-
-      setTimeout(() => {
-        const input = document.getElementById('barcode-manual-input');
-        if (input) {
-          input.value = '';
-          input.focus();
-        }
-      }, 100);
+      const input = document.getElementById('barcode-manual-input');
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 80);
+      }
     }
 
     function closeBarcodeScanner() {
       stopCameraScanner();
       const modal = document.getElementById('scanner-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
-    function renderSimulationChips() {
-      const container = document.getElementById('scanner-simulation-chips');
-      if (!container) return;
+    function renderScannerSimulationChips() {
+      const box = document.getElementById('scanner-simulation-chips');
+      if (!box) return;
+      const sampleBooks = DB.eksemplar.slice(0, 3);
+      const sampleMembers = DB.anggota.filter(a => a.status_aktif).slice(0, 2);
 
-      const sampleEksTersedia = DB.eksemplar.find(e => e.status_pinjam === 'Tersedia');
-      const sampleEksDipinjam = DB.eksemplar.find(e => e.status_pinjam === 'Dipinjam');
-      const sampleAnggota = DB.anggota.find(a => a.status_aktif);
-      const sampleBuku = DB.buku[0];
-
-      const chips = [];
-      if (sampleAnggota) {
-        chips.push({ label: `Kartu: ${sampleAnggota.nomor_induk} (${sampleAnggota.nama_lengkap.split(' ')[0]})`, code: sampleAnggota.nomor_induk, color: 'bg-indigo-100 text-indigo-800 border-indigo-200' });
-      }
-      if (sampleEksTersedia) {
-        chips.push({ label: `Buku Tersedia: ${sampleEksTersedia.kode_inventaris}`, code: sampleEksTersedia.kode_inventaris, color: 'bg-emerald-100 text-emerald-800 border-emerald-200' });
-      }
-      if (sampleEksDipinjam) {
-        chips.push({ label: `Buku Dipinjam: ${sampleEksDipinjam.kode_inventaris}`, code: sampleEksDipinjam.kode_inventaris, color: 'bg-amber-100 text-amber-800 border-amber-200' });
-      }
-      if (sampleBuku && sampleBuku.isbn) {
-        chips.push({ label: `ISBN: ${sampleBuku.isbn}`, code: sampleBuku.isbn, color: 'bg-slate-200 text-slate-800 border-slate-300' });
-      }
-
-      container.innerHTML = chips.map(c => `
-        <button
-          type="button"
-          onclick="processScannedCode('${escapeHTML(c.code)}')"
-          class="px-2.5 py-1 text-[11px] font-mono font-semibold border rounded-lg hover:opacity-85 transition cursor-pointer ${c.color}"
-        >
-          ${escapeHTML(c.label)}
-        </button>
-      `).join('');
+      const chips = [
+        ...sampleBooks.map(e => `
+          <button type="button" onclick="processScannedBarcode('${escapeHTML(e.kode_inventaris)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-300 text-[11px] font-mono font-semibold text-slate-700 cursor-pointer">
+            Buku: ${escapeHTML(e.kode_inventaris)}
+          </button>
+        `),
+        ...sampleMembers.map(a => `
+          <button type="button" onclick="processScannedBarcode('${escapeHTML(a.nomor_induk)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-300 text-[11px] font-mono font-semibold text-emerald-700 cursor-pointer">
+            Anggota: ${escapeHTML(a.nomor_induk)} (${escapeHTML(a.nama_lengkap.split(' ')[0])})
+          </button>
+        `)
+      ];
+      box.innerHTML = chips.join('');
     }
 
-    async function startCameraScanner() {
+    function handleManualScanSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('barcode-manual-input');
+      const code = input ? input.value.trim() : '';
+      if (!code) return;
+      processScannedBarcode(code);
+      if (input) input.value = '';
+    }
+
+    function startCameraScanner() {
       const statusMsg = document.getElementById('camera-status-msg');
-      statusMsg.classList.add('hidden');
-
-      if (typeof window.Html5Qrcode !== 'function') {
-        statusMsg.textContent = 'Library kamera belum termuat. Gunakan Barcode Scanner USB atau tombol simulasi di bawah.';
+      if (typeof Html5Qrcode === 'undefined') {
+        statusMsg.textContent = 'Library kamera tidak tersedia (offline). Gunakan input USB Scanner atau Simulasi di atas.';
         statusMsg.classList.remove('hidden');
         return;
       }
+      document.getElementById('camera-reader-wrapper').classList.remove('hidden');
+      document.getElementById('btn-start-camera').classList.add('hidden');
+      document.getElementById('btn-stop-camera').classList.remove('hidden');
+      statusMsg.classList.add('hidden');
 
-      try {
-        document.getElementById('camera-reader-wrapper').classList.remove('hidden');
-        document.getElementById('btn-start-camera').classList.add('hidden');
-        document.getElementById('btn-stop-camera').classList.remove('hidden');
-
-        if (!SCANNER_STATE.html5QrCode) {
-          SCANNER_STATE.html5QrCode = new window.Html5Qrcode('html5-qrcode-reader');
-        }
-
-        if (!SCANNER_STATE.isRunning) {
-          await SCANNER_STATE.html5QrCode.start(
-            { facingMode: 'environment' },
-            { fps: 10, qrbox: { width: 240, height: 130 } },
-            (decodedText) => {
-              processScannedCode(decodedText);
-            },
-            () => {}
-          );
-          SCANNER_STATE.isRunning = true;
-        }
-      } catch (err) {
-        document.getElementById('camera-reader-wrapper').classList.add('hidden');
-        document.getElementById('btn-start-camera').classList.remove('hidden');
-        document.getElementById('btn-stop-camera').classList.add('hidden');
-        statusMsg.textContent = 'Kamera tidak tersedia atau izin ditolak browser. Gunakan input manual / simulasi di bawah.';
+      html5QrInstance = new Html5Qrcode('html5-qrcode-reader');
+      html5QrInstance.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 110 } },
+        (decodedText) => {
+          processScannedBarcode(decodedText);
+        },
+        () => {}
+      ).then(() => {
+        isCameraRunning = true;
+      }).catch(() => {
+        statusMsg.textContent = 'Kamera tidak ditemukan atau izin ditolak browser. Gunakan input USB Scanner atau Simulasi.';
         statusMsg.classList.remove('hidden');
-      }
+        stopCameraScanner();
+      });
     }
 
-    async function stopCameraScanner() {
-      try {
-        if (SCANNER_STATE.html5QrCode && SCANNER_STATE.isRunning) {
-          await SCANNER_STATE.html5QrCode.stop();
-          SCANNER_STATE.isRunning = false;
-        }
-      } catch (e) {
-        SCANNER_STATE.isRunning = false;
+    function stopCameraScanner() {
+      if (html5QrInstance && isCameraRunning) {
+        html5QrInstance.stop().catch(() => {}).finally(() => {
+          isCameraRunning = false;
+        });
       }
       const wrapper = document.getElementById('camera-reader-wrapper');
       const btnStart = document.getElementById('btn-start-camera');
@@ -1183,218 +1243,64 @@
       if (btnStop) btnStop.classList.add('hidden');
     }
 
-    function handleManualScanSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('barcode-manual-input');
-      const val = input ? input.value.trim() : '';
-      if (!val) {
-        showToast('Masukkan atau pindai kode barcode terlebih dahulu.', 'warning');
-        return;
-      }
-      processScannedCode(val);
-      if (input) input.value = '';
-    }
-
-    function processScannedCode(rawCode) {
+    function processScannedBarcode(rawCode) {
       const code = String(rawCode || '').trim();
       if (!code) return;
-      const mode = SCANNER_STATE.mode;
 
-      // 1. Mode Scan Kartu Anggota pada Sirkulasi Peminjaman
-      if (mode === 'sirkulasi-anggota') {
-        const anggota = DB.anggota.find(a => a.nomor_induk.toLowerCase() === code.toLowerCase());
-        if (!anggota) {
-          playBeep('error');
-          showToast(`Kartu dengan NIS/NIP "${code}" tidak ditemukan!`, 'error');
-          return;
-        }
-        if (!anggota.status_aktif) {
-          playBeep('error');
-          showToast(`Anggota ${anggota.nama_lengkap} berstatus Nonaktif/Lulus.`, 'error');
-          return;
-        }
+      if (SCANNER_CONTEXT.mode === 'contextual' && typeof SCANNER_CONTEXT.onScan === 'function') {
         playBeep('success');
-        UI_STATE.selectedAnggotaId = String(anggota.id_anggota);
-        closeBarcodeScanner();
-        renderCurrentRoute();
-        showToast(`Anggota terpilih: ${anggota.nama_lengkap}`, 'success');
+        SCANNER_CONTEXT.onScan(code);
         return;
       }
-
-      // 2. Mode Scan Eksemplar Buku untuk Keranjang Peminjaman
-      if (mode === 'sirkulasi-buku') {
-        let eks = DB.eksemplar.find(e => e.kode_inventaris.toLowerCase() === code.toLowerCase());
-        if (!eks) {
-          const bukuByIsbn = DB.buku.find(b => b.isbn && b.isbn.toLowerCase() === code.toLowerCase());
-          if (bukuByIsbn) {
-            eks = DB.eksemplar.find(e => e.id_buku === bukuByIsbn.id_buku && e.status_pinjam === 'Tersedia');
-          }
-        }
-        if (!eks) {
-          playBeep('error');
-          showToast(`Kode buku "${code}" tidak ditemukan atau tidak ada eksemplar tersedia.`, 'error');
-          return;
-        }
-        if (eks.status_pinjam !== 'Tersedia' || eks.kondisi === 'Hilang' || eks.kondisi === 'Rusak Berat') {
-          playBeep('error');
-          showToast(`Buku ${eks.kode_inventaris} sedang ${eks.status_pinjam} (Kondisi: ${eks.kondisi}).`, 'error');
-          return;
-        }
-        if (UI_STATE.loanCartEksemplarIds.includes(eks.id_eksemplar)) {
-          playBeep('error');
-          showToast(`Buku ${eks.kode_inventaris} sudah ada di keranjang peminjaman.`, 'warning');
-          return;
-        }
-        playBeep('success');
-        UI_STATE.loanCartEksemplarIds.push(eks.id_eksemplar);
-        renderCurrentRoute();
-        const b = DB.buku.find(bk => bk.id_buku === eks.id_buku);
-        showToast(`Ditambahkan ke keranjang: ${eks.kode_inventaris} (${b ? b.judul : ''})`, 'success');
-        return;
-      }
-
-      // 3. Mode Scan Pengembalian Buku
-      if (mode === 'sirkulasi-kembali') {
-        const eks = DB.eksemplar.find(e => e.kode_inventaris.toLowerCase() === code.toLowerCase());
-        if (!eks) {
-          playBeep('error');
-          showToast(`Kode eksemplar "${code}" tidak ditemukan.`, 'error');
-          return;
-        }
-        if (eks.status_pinjam !== 'Dipinjam') {
-          playBeep('error');
-          showToast(`Buku ${eks.kode_inventaris} tidak sedang dipinjam (Status: ${eks.status_pinjam}).`, 'warning');
-          return;
-        }
-        const activeDet = DB.detail_peminjaman.find(d => d.id_eksemplar === eks.id_eksemplar && !d.tanggal_kembali);
-        if (!activeDet) {
-          playBeep('error');
-          showToast('Detail transaksi peminjaman aktif tidak ditemukan.', 'error');
-          return;
-        }
-        playBeep('success');
-        closeBarcodeScanner();
-        openModalKembalikanBuku(activeDet.id_detail);
-        return;
-      }
-
-      // 4. Mode Pencarian di Halaman Eksemplar
-      if (mode === 'eksemplar-search') {
-        playBeep('success');
-        UI_STATE.eksemplarSearch = code;
-        closeBarcodeScanner();
-        renderCurrentRoute();
-        showToast(`Menampilkan hasil scan: ${code}`, 'info');
-        return;
-      }
-
-      // 5. Mode Scan ISBN di Katalog
-      if (mode === 'katalog-isbn') {
-        playBeep('success');
-        closeBarcodeScanner();
-        const existingBook = DB.buku.find(b => b.isbn && b.isbn.toLowerCase() === code.toLowerCase());
-        if (existingBook) {
-          UI_STATE.katalogSearch = code;
-          renderCurrentRoute();
-          showToast(`Judul dengan ISBN ${code} ditemukan.`, 'success');
-        } else {
-          openFormBuku(null, code);
-        }
-        return;
-      }
-
-      // 6. Mode Universal (Header / Pintasan F2)
-      const eks = DB.eksemplar.find(e => e.kode_inventaris.toLowerCase() === code.toLowerCase());
-      const anggota = DB.anggota.find(a => a.nomor_induk.toLowerCase() === code.toLowerCase());
-      const bukuIsbn = DB.buku.find(b => b.isbn && b.isbn.toLowerCase() === code.toLowerCase());
 
       const resultBox = document.getElementById('universal-scan-result');
       resultBox.classList.remove('hidden');
 
+      const eks = DB.eksemplar.find(e => e.kode_inventaris.toLowerCase() === code.toLowerCase());
       if (eks) {
         playBeep('success');
-        const b = DB.buku.find(bk => bk.id_buku === eks.id_buku);
-        const rak = b ? DB.rak.find(r => r.id_rak === b.id_rak) : null;
-        const activeDet = eks.status_pinjam === 'Dipinjam'
-          ? DB.detail_peminjaman.find(d => d.id_eksemplar === eks.id_eksemplar && !d.tanggal_kembali)
-          : null;
-
+        const buku = DB.buku.find(b => b.id_buku === eks.id_buku);
         resultBox.innerHTML = `
-          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-blue-600 text-white rounded-md">Eksemplar Buku Ditemukan</span>
-                <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(b ? b.judul : 'Judul Tidak Diketahui')}</h4>
-                <p class="text-xs text-slate-600 font-mono mt-0.5">${escapeHTML(eks.kode_inventaris)} &bull; Rak: ${escapeHTML(rak ? rak.kode_rak : '-')}</p>
-              </div>
-              <span class="px-2.5 py-1 text-xs font-bold rounded-full ${eks.status_pinjam === 'Tersedia' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                ${escapeHTML(eks.status_pinjam)}
-              </span>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-blue-800">Eksemplar Buku Ditemukan</span>
+              <span class="px-2 py-0.5 rounded-full font-semibold ${eks.status_pinjam === 'Tersedia' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${escapeHTML(eks.status_pinjam)}</span>
             </div>
+            <p class="font-bold text-slate-900 text-sm">${escapeHTML(buku ? buku.judul : '-')}</p>
+            <p class="font-mono text-slate-600">Kode: ${escapeHTML(eks.kode_inventaris)} • Kondisi: ${escapeHTML(eks.kondisi)}</p>
             <div class="flex flex-wrap gap-2 pt-1">
               ${eks.status_pinjam === 'Tersedia' ? `
-                <button type="button" onclick="if(!UI_STATE.loanCartEksemplarIds.includes(${eks.id_eksemplar})) UI_STATE.loanCartEksemplarIds.push(${eks.id_eksemplar}); UI_STATE.sirkulasiTab='pinjam'; closeBarcodeScanner(); navigateTo('#/sirkulasi');" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                  Pinjamkan Buku Ini
+                <button type="button" onclick="closeBarcodeScanner(); UI_STATE.sirkulasiTab='pinjam'; UI_STATE.selectedSingleEksId='${eks.id_eksemplar}'; navigateTo('#/sirkulasi');" class="px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg cursor-pointer">
+                  Pinjam Buku Ini
+                </button>
+              ` : eks.status_pinjam === 'Dipinjam' ? `
+                <button type="button" onclick="closeBarcodeScanner(); kembalikanEksemplarLangsung(${eks.id_eksemplar});" class="px-3 py-1.5 bg-blue-600 text-white font-semibold rounded-lg cursor-pointer">
+                  Kembalikan Buku Ini
                 </button>
               ` : ''}
-              ${activeDet ? `
-                <button type="button" onclick="closeBarcodeScanner(); openModalKembalikanBuku(${activeDet.id_detail});" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                  Proses Pengembalian
-                </button>
-              ` : ''}
-              <button type="button" onclick="UI_STATE.eksemplarSearch='${escapeHTML(eks.kode_inventaris)}'; closeBarcodeScanner(); navigateTo('#/eksemplar');" class="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer">
-                Lihat Detail Eksemplar
-              </button>
             </div>
           </div>
         `;
         return;
       }
 
+      const anggota = DB.anggota.find(a => a.nomor_induk.toLowerCase() === code.toLowerCase());
       if (anggota) {
         playBeep('success');
         resultBox.innerHTML = `
-          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-indigo-600 text-white rounded-md">Kartu Anggota Ditemukan</span>
-                <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(anggota.nama_lengkap)}</h4>
-                <p class="text-xs text-slate-600 font-mono mt-0.5">${escapeHTML(anggota.nomor_induk)} &bull; ${escapeHTML(anggota.tipe_anggota)} ${anggota.kelas ? 'Kelas ' + escapeHTML(anggota.kelas) : ''}</p>
-              </div>
-              <span class="px-2.5 py-1 text-xs font-bold rounded-full ${anggota.status_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
-                ${anggota.status_aktif ? 'Aktif' : 'Nonaktif'}
-              </span>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-800">Kartu Anggota Terdeteksi</span>
+              <span class="px-2 py-0.5 rounded-full bg-white text-emerald-700 font-semibold">${escapeHTML(anggota.tipe_anggota)} ${escapeHTML(anggota.kelas || '')}</span>
             </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="closeBarcodeScanner(); openModalKartuAnggota(${anggota.id_anggota});" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                Lihat &amp; Cetak Kartu
+            <p class="font-bold text-slate-900 text-sm">${escapeHTML(anggota.nama_lengkap)}</p>
+            <p class="font-mono text-slate-600">NIS/NIP: ${escapeHTML(anggota.nomor_induk)}</p>
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="closeBarcodeScanner(); UI_STATE.sirkulasiTab='pinjam'; UI_STATE.selectedAnggotaId='${anggota.id_anggota}'; navigateTo('#/sirkulasi');" class="px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg cursor-pointer">
+                Buka Sirkulasi Pinjam
               </button>
-              ${anggota.status_aktif ? `
-                <button type="button" onclick="UI_STATE.selectedAnggotaId='${anggota.id_anggota}'; UI_STATE.sirkulasiTab='pinjam'; closeBarcodeScanner(); navigateTo('#/sirkulasi');" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                  Mulai Transaksi Pinjam
-                </button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      if (bukuIsbn) {
-        playBeep('success');
-        resultBox.innerHTML = `
-          <div class="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-3">
-            <div>
-              <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-slate-800 text-white rounded-md">ISBN Katalog Ditemukan</span>
-              <h4 class="text-sm font-bold text-slate-900 mt-1">${escapeHTML(bukuIsbn.judul)}</h4>
-              <p class="text-xs text-slate-600 mt-0.5">ISBN: ${escapeHTML(bukuIsbn.isbn)} &bull; Penulis: ${escapeHTML(bukuIsbn.penulis)}</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="UI_STATE.katalogSearch='${escapeHTML(bukuIsbn.isbn)}'; closeBarcodeScanner(); navigateTo('#/katalog');" class="px-3.5 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                Buka di Katalog
-              </button>
-              <button type="button" onclick="closeBarcodeScanner(); openFormBatchEksemplar(${bukuIsbn.id_buku});" class="px-3.5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer">
-                + Tambah Stok Eksemplar
+              <button type="button" onclick="closeBarcodeScanner(); openModalKartuAnggota(${anggota.id_anggota});" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg cursor-pointer">
+                Lihat Kartu
               </button>
             </div>
           </div>
@@ -1404,17 +1310,14 @@
 
       playBeep('error');
       resultBox.innerHTML = `
-        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
-          <div>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-amber-600 text-white rounded-md">Kode Belum Terdaftar</span>
-            <p class="text-xs text-slate-800 mt-1">Kode <strong class="font-mono">${escapeHTML(code)}</strong> tidak ditemukan di database buku maupun anggota.</p>
-          </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs">
+          <p class="font-bold text-amber-900">Kode "${escapeHTML(code)}" belum terdaftar di sistem.</p>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="closeBarcodeScanner(); openFormEksemplar(null, '${escapeHTML(code)}');" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-xl cursor-pointer">
-              + Daftarkan Kode Eksemplar
+            <button type="button" onclick="closeBarcodeScanner(); openFormEksemplar(null, '${escapeHTML(code)}');" class="px-3 py-1.5 bg-blue-600 text-white font-semibold rounded-lg cursor-pointer">
+              + Daftarkan sebagai Eksemplar Buku
             </button>
-            <button type="button" onclick="closeBarcodeScanner(); openFormBuku(null, '${escapeHTML(code)}');" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer">
-              + Daftarkan Judul ISBN Baru
+            <button type="button" onclick="closeBarcodeScanner(); openFormBuku(null, '${escapeHTML(code)}');" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg cursor-pointer">
+              + Daftarkan ISBN Judul Baru
             </button>
           </div>
         </div>
@@ -1425,148 +1328,135 @@
     // 6. HALAMAN 1: DASHBOARD RINGKASAN
     // =========================================================================
     function viewDashboard() {
+      const profil = DB.profilSekolah || DEFAULT_DB.profilSekolah;
       const totalJudul = DB.buku.length;
-      const totalEksemplar = DB.eksemplar.length;
+      const totalEks = DB.eksemplar.length;
       const tersedia = DB.eksemplar.filter(e => e.status_pinjam === 'Tersedia').length;
       const dipinjam = DB.eksemplar.filter(e => e.status_pinjam === 'Dipinjam').length;
-      const rusakHilang = DB.eksemplar.filter(e => ['Rusak Ringan', 'Rusak Berat', 'Hilang'].includes(e.kondisi)).length;
-      const totalNilaiAset = DB.eksemplar.reduce((acc, e) => acc + (Number(e.harga_satuan) || 0), 0);
+      const anggotaAktif = DB.anggota.filter(a => a.status_aktif).length;
       const overdue = getOverdueItems();
-      const totalAnggotaAktif = DB.anggota.filter(a => a.status_aktif).length;
 
       return `
         <div class="space-y-6">
-          <!-- Banner Selamat Datang & Aksi Cepat -->
-          <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <!-- Banner Sambutan Sekolah -->
+          <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 overflow-hidden">
+              <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0 p-2">
                 ${renderSchoolLogoHTML('w-8 h-8')}
               </div>
               <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-blue-100">${escapeHTML(DB.profilSekolah.nama_sekolah)}${DB.profilSekolah.npsn ? ' &bull; NPSN ' + escapeHTML(DB.profilSekolah.npsn) : ''}</p>
-                <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">Dashboard Inventaris &amp; Sirkulasi</h2>
-                <p class="text-xs sm:text-sm text-blue-100 mt-1">Pantau ketersediaan koleksi buku, transaksi peminjaman siswa, dan status keterlambatan.</p>
+                <div class="text-xs font-semibold text-blue-100 uppercase tracking-wider">Selamat Datang di Perpustakaan</div>
+                <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">${escapeHTML(profil.nama_sekolah)}</h2>
+                <p class="text-xs text-blue-100 mt-0.5">${escapeHTML(profil.alamat_sekolah || 'Sistem Inventaris & Sirkulasi Perpustakaan SD')}</p>
               </div>
             </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="UI_STATE.sirkulasiTab='pinjam'; navigateTo('#/sirkulasi');" class="px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 text-xs sm:text-sm font-bold rounded-xl shadow-xs cursor-pointer">
-                + Peminjaman Baru
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="navigateTo('#/sirkulasi')" class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 text-xs sm:text-sm font-bold rounded-xl shadow-xs cursor-pointer">
+                ${getIconHTML('zap', 'w-4 h-4')}
+                <span>Pinjam / Kembali Cepat</span>
               </button>
-              <button type="button" onclick="UI_STATE.cetakMode='anggota'; navigateTo('#/cetak');" class="px-4 py-2.5 bg-blue-500/40 hover:bg-blue-500/60 text-white border border-white/30 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                Cetak Kartu Anggota
-              </button>
-              <button type="button" onclick="openFormBatchEksemplar()" class="px-4 py-2.5 bg-blue-500/40 hover:bg-blue-500/60 text-white border border-white/30 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                + Input Buku BOS
+              <button type="button" onclick="UI_STATE.cetakMode='anggota'; navigateTo('#/cetak');" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+                ${getIconHTML('id-card', 'w-4 h-4')}
+                <span>Cetak Kartu Anggota</span>
               </button>
             </div>
           </div>
 
-          <!-- Kartu Statistik Ringkas -->
+          <!-- KPI Statistik -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            <div onclick="navigateTo('#/katalog')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">Judul Buku</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Judul Buku</div>
               <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalJudul}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Master katalog</div>
             </div>
-            <div onclick="navigateTo('#/eksemplar')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Eksemplar</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalEksemplar}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Fisik tercatat</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Total Eksemplar</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1">${totalEks}</div>
             </div>
-            <div onclick="UI_STATE.eksemplarStatus='Tersedia'; navigateTo('#/eksemplar')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-emerald-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-emerald-600 uppercase">Tersedia di Rak</div>
-              <div class="text-2xl font-extrabold text-emerald-700 mt-1">${tersedia}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Siap dipinjam</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Tersedia di Rak</div>
+              <div class="text-2xl font-extrabold text-emerald-600 mt-1">${tersedia}</div>
             </div>
-            <div onclick="UI_STATE.sirkulasiTab='kembali'; navigateTo('#/sirkulasi')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-blue-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-blue-600 uppercase">Sedang Dipinjam</div>
-              <div class="text-2xl font-extrabold text-blue-700 mt-1">${dipinjam}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Sirkulasi aktif</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Sedang Dipinjam</div>
+              <div class="text-2xl font-extrabold text-blue-600 mt-1">${dipinjam}</div>
             </div>
-            <div onclick="navigateTo('#/anggota')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-indigo-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-indigo-600 uppercase">Anggota Aktif</div>
-              <div class="text-2xl font-extrabold text-indigo-700 mt-1">${totalAnggotaAktif}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Siswa &amp; Guru</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Anggota Aktif</div>
+              <div class="text-2xl font-extrabold text-indigo-600 mt-1">${anggotaAktif}</div>
             </div>
-            <div onclick="UI_STATE.laporanTab='telat'; navigateTo('#/laporan')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-rose-300 transition cursor-pointer">
-              <div class="text-[11px] font-semibold text-rose-600 uppercase">Terlambat</div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+              <div class="text-xs text-slate-500 font-medium">Terlambat</div>
               <div class="text-2xl font-extrabold ${overdue.length > 0 ? 'text-rose-600' : 'text-slate-900'} mt-1">${overdue.length}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Perlu ditindak</div>
             </div>
           </div>
 
-          <!-- Grid Detail: Peringatan Keterlambatan & Rekap Kategori -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Peringatan Keterlambatan -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
-              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <!-- Peringatan Keterlambatan & Ringkasan Kategori -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="text-rose-600">${getIconHTML('alert-triangle', 'w-4 h-4')}</span>
-                  <h3 class="text-sm font-bold text-slate-900">Peringatan Buku Terlambat Kembali</h3>
+                  ${getIconHTML('alert-triangle', 'w-4 h-4 text-rose-600')}
+                  <h3 class="text-sm font-bold text-slate-900">Peringatan Buku Melewati Jatuh Tempo</h3>
                 </div>
-                <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${overdue.length > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
-                  ${overdue.length} Buku
-                </span>
+                <span class="px-2 py-0.5 text-xs font-bold rounded-full ${overdue.length > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${overdue.length} buku</span>
               </div>
-              <div class="divide-y divide-slate-100 flex-1">
-                ${overdue.length === 0 ? `
-                  <div class="p-8 text-center text-xs sm:text-sm text-slate-500">
-                    Semua peminjaman dalam batas waktu yang tepat. Tidak ada buku terlambat.
-                  </div>
-                ` : overdue.slice(0, 5).map(o => `
-                  <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/80">
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-2">
-                        <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHTML(o.anggota ? o.anggota.nama_lengkap : '-')}</span>
-                        <span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-700 rounded-full shrink-0">Telat ${o.hariTerlambat} hari</span>
-                      </div>
-                      <div class="text-xs text-slate-600 truncate mt-0.5">
-                        <span class="font-mono font-semibold text-blue-700">${escapeHTML(o.eks ? o.eks.kode_inventaris : '-')}</span> &bull; ${escapeHTML(o.buku ? o.buku.judul : '-')}
-                      </div>
-                    </div>
-                    <button type="button" onclick="openModalKembalikanBuku(${o.det.id_detail})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer">
-                      Terima Kembali
-                    </button>
-                  </div>
-                `).join('')}
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                    <tr>
+                      <th class="px-4 py-2.5">Peminjam</th>
+                      <th class="px-4 py-2.5">Judul Buku</th>
+                      <th class="px-4 py-2.5">Jatuh Tempo</th>
+                      <th class="px-4 py-2.5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${overdue.length === 0 ? `
+                      <tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Semua peminjaman dalam batas waktu aman.</td></tr>
+                    ` : overdue.map(o => `
+                      <tr>
+                        <td class="px-4 py-2.5">
+                          <div class="font-bold text-slate-900">${escapeHTML(o.anggota ? o.anggota.nama_lengkap : '-')}</div>
+                          <div class="text-[11px] text-slate-500">${escapeHTML(o.anggota && o.anggota.kelas ? 'Kelas ' + o.anggota.kelas : 'Guru')}</div>
+                        </td>
+                        <td class="px-4 py-2.5">
+                          <div class="font-semibold text-slate-800">${escapeHTML(o.buku ? o.buku.judul : '-')}</div>
+                          <div class="font-mono text-[11px] text-slate-500">${escapeHTML(o.eks ? o.eks.kode_inventaris : '')}</div>
+                        </td>
+                        <td class="px-4 py-2.5 text-rose-600 font-bold">
+                          ${o.pem.tanggal_jatuh_tempo} (${o.hariTerlambat} hr)
+                        </td>
+                        <td class="px-4 py-2.5 text-right">
+                          <button type="button" onclick="kembalikanEksemplarLangsung(${o.eks ? o.eks.id_eksemplar : 0})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg cursor-pointer">
+                            Terima Kembali
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
               </div>
             </div>
 
-            <!-- Rekap Koleksi & Nilai Aset -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-bold text-slate-900">Ringkasan Koleksi &amp; Aset</h3>
-                <button type="button" onclick="navigateTo('#/laporan')" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
-                  Lihat Laporan &rarr;
-                </button>
-              </div>
-              <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">Koleksi per Kategori</h3>
+              <div class="space-y-3">
                 ${DB.kategori.map(k => {
-                  const bukuKat = DB.buku.filter(b => b.id_kategori === k.id_kategori).map(b => b.id_buku);
-                  const jumlahEks = DB.eksemplar.filter(e => bukuKat.includes(e.id_buku)).length;
-                  const persen = totalEksemplar > 0 ? Math.round((jumlahEks / totalEksemplar) * 100) : 0;
+                  const bookIds = DB.buku.filter(b => b.id_kategori === k.id_kategori).map(b => b.id_buku);
+                  const countEks = DB.eksemplar.filter(e => bookIds.includes(e.id_buku)).length;
+                  const pct = totalEks > 0 ? Math.round((countEks / totalEks) * 100) : 0;
                   return `
                     <div>
-                      <div class="flex justify-between text-xs font-medium mb-1">
+                      <div class="flex justify-between text-xs font-semibold mb-1">
                         <span class="text-slate-700">${escapeHTML(k.nama_kategori)}</span>
-                        <span class="font-bold text-slate-900">${jumlahEks} eks (${persen}%)</span>
+                        <span class="text-slate-900">${countEks} eks (${pct}%)</span>
                       </div>
                       <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-600 rounded-full" style="width: ${persen}%"></div>
+                        <div class="h-full bg-blue-600 rounded-full" style="width: ${pct}%"></div>
                       </div>
                     </div>
                   `;
                 }).join('')}
-              </div>
-              <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-slate-500">Total Nilai Inventaris</div>
-                  <div class="font-extrabold text-emerald-700 text-sm mt-0.5">${formatRupiah(totalNilaiAset)}</div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="text-slate-500">Perlu Perbaikan/Hilang</div>
-                  <div class="font-extrabold text-amber-700 text-sm mt-0.5">${rusakHilang} Eksemplar</div>
-                </div>
               </div>
             </div>
           </div>
@@ -1575,19 +1465,16 @@
     }
 
     // =========================================================================
-    // 7. HALAMAN 2: KATALOG MASTER JUDUL BUKU
+    // 7. HALAMAN 2: KATALOG JUDUL BUKU
     // =========================================================================
     function viewKatalog() {
       const q = UI_STATE.katalogSearch.toLowerCase();
       const katFilter = UI_STATE.katalogKategori;
 
       const filtered = DB.buku.filter(b => {
-        const matchQ = !q ||
-          b.judul.toLowerCase().includes(q) ||
-          b.penulis.toLowerCase().includes(q) ||
-          (b.isbn && b.isbn.toLowerCase().includes(q));
-        const matchKat = !katFilter || String(b.id_kategori) === String(katFilter);
-        return matchQ && matchKat;
+        const matchQ = !q || b.judul.toLowerCase().includes(q) || b.penulis.toLowerCase().includes(q) || (b.isbn || '').toLowerCase().includes(q);
+        const matchK = !katFilter || String(b.id_kategori) === String(katFilter);
+        return matchQ && matchK;
       });
 
       return `
@@ -1595,33 +1482,30 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Katalog Master Judul Buku</h2>
-              <p class="text-xs text-slate-500">Kelola data bibliografi judul buku, kategori DDC sederhana, dan penempatan rak.</p>
+              <p class="text-xs text-slate-500">Kelola data bibliografi judul buku sebelum menambahkan eksemplar fisiknya.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="openBarcodeScanner('katalog-isbn', 'Scan Barcode ISBN Buku', 'Pindai barcode ISBN di sampul belakang buku')" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                ${getIconHTML('scan', 'w-4 h-4')}
-                <span>Scan ISBN</span>
+              <button type="button" onclick="openFormBatchEksemplar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+                ${getIconHTML('layers', 'w-4 h-4')}
+                <span>+ Batch Eksemplar</span>
               </button>
-              <button type="button" onclick="openFormBuku()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openFormBuku()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('plus', 'w-4 h-4')}
                 <span>Tambah Judul Buku</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2 relative">
-              <span class="absolute left-3 top-2.5 text-slate-400">${getIconHTML('search', 'w-4 h-4')}</span>
-              <input
-                type="text"
-                value="${escapeHTML(UI_STATE.katalogSearch)}"
-                oninput="UI_STATE.katalogSearch = this.value; renderCurrentRoute();"
-                placeholder="Cari judul buku, penulis, atau ISBN..."
-                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <select onchange="UI_STATE.katalogKategori = this.value; renderCurrentRoute();" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="">Semua Kategori Buku</option>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              value="${escapeHTML(UI_STATE.katalogSearch)}"
+              oninput="UI_STATE.katalogSearch = this.value; renderCurrentRoute();"
+              placeholder="Cari judul buku, penulis, atau ISBN..."
+              class="flex-1 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <select onchange="UI_STATE.katalogKategori = this.value; renderCurrentRoute();" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="">Semua Kategori</option>
               ${DB.kategori.map(k => `<option value="${k.id_kategori}" ${String(katFilter) === String(k.id_kategori) ? 'selected' : ''}>${escapeHTML(k.nama_kategori)}</option>`).join('')}
             </select>
           </div>
@@ -1632,45 +1516,39 @@
                 <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                   <tr>
                     <th class="px-4 py-3">Judul &amp; Penulis</th>
-                    <th class="px-4 py-3">ISBN</th>
                     <th class="px-4 py-3">Kategori &amp; Rak</th>
                     <th class="px-4 py-3 text-center">Stok Eksemplar</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${filtered.length === 0 ? `
-                    <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Tidak ada judul buku yang sesuai.</td></tr>
-                  ` : filtered.map(b => {
+                  ${filtered.map(b => {
                     const kat = DB.kategori.find(k => k.id_kategori === b.id_kategori);
                     const rak = DB.rak.find(r => r.id_rak === b.id_rak);
                     const eksList = DB.eksemplar.filter(e => e.id_buku === b.id_buku);
-                    const tersediaCount = eksList.filter(e => e.status_pinjam === 'Tersedia').length;
-
+                    const avail = eksList.filter(e => e.status_pinjam === 'Tersedia').length;
                     return `
                       <tr class="hover:bg-slate-50/80">
                         <td class="px-4 py-3">
                           <div class="font-bold text-slate-900">${escapeHTML(b.judul)}</div>
-                          <div class="text-xs text-slate-500">${escapeHTML(b.penulis)} &bull; ${escapeHTML(b.penerbit)} ${b.tahun_terbit ? '(' + b.tahun_terbit + ')' : ''}</div>
+                          <div class="text-xs text-slate-500">${escapeHTML(b.penulis)} &bull; ${escapeHTML(b.penerbit)} (${b.tahun_terbit || '-'})</div>
+                          ${b.isbn ? `<div class="font-mono text-[11px] text-slate-400 mt-0.5">ISBN: ${escapeHTML(b.isbn)}</div>` : ''}
                         </td>
-                        <td class="px-4 py-3 font-mono text-xs text-slate-700">${escapeHTML(b.isbn || '-')}</td>
                         <td class="px-4 py-3">
-                          <div class="text-xs font-semibold text-slate-800">${escapeHTML(kat ? kat.nama_kategori : '-')}</div>
-                          <div class="text-[11px] font-mono text-blue-700">${escapeHTML(rak ? rak.kode_rak + ' — ' + rak.lokasi_rak : '-')}</div>
+                          <span class="px-2 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700 rounded-md">${escapeHTML(kat ? kat.nama_kategori : '-')}</span>
+                          <div class="text-xs text-slate-500 mt-1 font-mono">${escapeHTML(rak ? rak.kode_rak : '-')}</div>
                         </td>
                         <td class="px-4 py-3 text-center">
-                          <span class="px-2.5 py-0.5 text-xs font-bold rounded-full ${tersediaCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
-                            ${tersediaCount} / ${eksList.length} tersedia
-                          </span>
+                          <span class="font-bold text-emerald-700">${avail}</span> <span class="text-slate-400">/ ${eksList.length} eks</span>
                         </td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                          <button type="button" onclick="openFormBatchEksemplar(${b.id_buku})" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg cursor-pointer" title="Tambah Stok Eksemplar">
+                        <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                          <button type="button" onclick="openFormBatchEksemplar(${b.id_buku})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg cursor-pointer" title="Tambah Stok Eksemplar">
                             + Stok
                           </button>
-                          <button type="button" onclick="openFormBuku(${b.id_buku})" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer" title="Edit Judul">
+                          <button type="button" onclick="openFormBuku(${b.id_buku})" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer" title="Edit Judul">
                             ${getIconHTML('edit', 'w-4 h-4')}
                           </button>
-                          <button type="button" onclick="deleteBuku(${b.id_buku})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus Judul">
+                          <button type="button" onclick="deleteBuku(${b.id_buku})" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus Judul">
                             ${getIconHTML('trash', 'w-4 h-4')}
                           </button>
                         </td>
@@ -1685,51 +1563,6 @@
       `;
     }
 
-    function openStandalonePrintTab(elementId, docTitle = 'Cetak Kartu Perpustakaan') {
-      const target = document.getElementById(elementId);
-      if (!target) {
-        showToast('Area cetak tidak ditemukan.', 'error');
-        return;
-      }
-      const printWin = window.open('', '_blank', 'width=960,height=720');
-      if (!printWin) {
-        showToast('Pop-up diblokir browser. Izinkan pop-up atau gunakan tombol Cetak Langsung.', 'warning');
-        return;
-      }
-      const dynamicTheme = document.getElementById('dynamic-theme-style');
-      printWin.document.open();
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="id">
-        <head>
-          <meta charset="UTF-8" />
-          <title>${escapeHTML(docTitle)}</title>
-          <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-          <script src="https://cdn.tailwindcss.com"><\/script>
-          <style>
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { font-family: 'Inter', sans-serif; background: #ffffff; color: #0f172a; padding: 16px; }
-            @media print { .no-print { display: none !important; } body { padding: 0; } }
-          </style>
-          <style>${dynamicTheme ? dynamicTheme.textContent : ''}</style>
-        </head>
-        <body>
-          <div class="no-print mb-4 pb-3 border-b border-slate-200 flex items-center justify-between">
-            <span class="text-sm font-bold text-slate-800">${escapeHTML(docTitle)}</span>
-            <button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl cursor-pointer">
-              Cetak Sekarang (Ctrl+P)
-            </button>
-          </div>
-          ${target.innerHTML}
-          <script>
-            setTimeout(function() { window.print(); }, 600);
-          <\/script>
-        </body>
-        </html>
-      `);
-      printWin.document.close();
-    }
-
     // =========================================================================
     // 8. HALAMAN 3: INVENTARIS EKSEMPLAR FISIK
     // =========================================================================
@@ -1740,9 +1573,8 @@
 
       const filtered = DB.eksemplar.filter(e => {
         const b = DB.buku.find(bk => bk.id_buku === e.id_buku);
-        const matchQ = !q ||
-          e.kode_inventaris.toLowerCase().includes(q) ||
-          (b && b.judul.toLowerCase().includes(q));
+        const judul = b ? b.judul.toLowerCase() : '';
+        const matchQ = !q || e.kode_inventaris.toLowerCase().includes(q) || judul.includes(q);
         const matchSt = !st || e.status_pinjam === st;
         const matchKd = !kd || e.kondisi === kd;
         return matchQ && matchSt && matchKd;
@@ -1752,43 +1584,36 @@
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">Inventaris Fisik Eksemplar Buku</h2>
-              <p class="text-xs text-slate-500">Pelacakan nomor induk inventaris, sumber dana (BOS/Hibah), kondisi fisik, dan status sirkulasi.</p>
+              <h2 class="text-lg font-bold text-slate-900">Inventaris Eksemplar Fisik</h2>
+              <p class="text-xs text-slate-500">Daftar seluruh fisik buku beserta nomor inventaris barcode, sumber dana, dan kondisi fisik.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="openBarcodeScanner('eksemplar-search', 'Cari Eksemplar via Barcode', 'Pindai label barcode punggung buku')" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                ${getIconHTML('scan', 'w-4 h-4')}
-                <span>Scan Kode</span>
-              </button>
-              <button type="button" onclick="openFormBatchEksemplar()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openFormBatchEksemplar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('layers', 'w-4 h-4')}
-                <span>Input Batch</span>
+                <span>Input Batch (Banyak)</span>
               </button>
-              <button type="button" onclick="openFormEksemplar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openFormEksemplar()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('plus', 'w-4 h-4')}
                 <span>+ 1 Eksemplar</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div class="sm:col-span-2 relative">
-              <span class="absolute left-3 top-2.5 text-slate-400">${getIconHTML('search', 'w-4 h-4')}</span>
-              <input
-                type="text"
-                value="${escapeHTML(UI_STATE.eksemplarSearch)}"
-                oninput="UI_STATE.eksemplarSearch = this.value; renderCurrentRoute();"
-                placeholder="Cari kode inventaris (INV-2026-...) atau judul buku..."
-                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <select onchange="UI_STATE.eksemplarStatus = this.value; renderCurrentRoute();" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              value="${escapeHTML(UI_STATE.eksemplarSearch)}"
+              oninput="UI_STATE.eksemplarSearch = this.value; renderCurrentRoute();"
+              placeholder="Cari kode INV-2026-... atau judul buku..."
+              class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
+            />
+            <select onchange="UI_STATE.eksemplarStatus = this.value; renderCurrentRoute();" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
               <option value="">Semua Status Pinjam</option>
               <option value="Tersedia" ${st === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
               <option value="Dipinjam" ${st === 'Dipinjam' ? 'selected' : ''}>Dipinjam</option>
               <option value="Tidak Dipinjamkan" ${st === 'Tidak Dipinjamkan' ? 'selected' : ''}>Tidak Dipinjamkan</option>
             </select>
-            <select onchange="UI_STATE.eksemplarKondisi = this.value; renderCurrentRoute();" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+            <select onchange="UI_STATE.eksemplarKondisi = this.value; renderCurrentRoute();" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
               <option value="">Semua Kondisi Fisik</option>
               <option value="Baik" ${kd === 'Baik' ? 'selected' : ''}>Baik</option>
               <option value="Rusak Ringan" ${kd === 'Rusak Ringan' ? 'selected' : ''}>Rusak Ringan</option>
@@ -1804,46 +1629,43 @@
                   <tr>
                     <th class="px-4 py-3">Kode Inventaris</th>
                     <th class="px-4 py-3">Judul Buku</th>
-                    <th class="px-4 py-3">Perolehan &amp; Nilai</th>
+                    <th class="px-4 py-3">Sumber &amp; Harga</th>
                     <th class="px-4 py-3">Kondisi</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${filtered.length === 0 ? `
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada eksemplar fisik yang sesuai.</td></tr>
-                  ` : filtered.map(e => {
+                  ${filtered.map(e => {
                     const b = DB.buku.find(bk => bk.id_buku === e.id_buku);
-                    const kondisiBadge = e.kondisi === 'Baik'
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : (e.kondisi === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200');
-                    const statusBadge = e.status_pinjam === 'Tersedia'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : (e.status_pinjam === 'Dipinjam' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700');
-
                     return `
                       <tr class="hover:bg-slate-50/80">
                         <td class="px-4 py-3 font-mono font-bold text-slate-900">${escapeHTML(e.kode_inventaris)}</td>
                         <td class="px-4 py-3">
-                          <div class="font-semibold text-slate-900">${escapeHTML(b ? b.judul : '-')}</div>
+                          <div class="font-semibold text-slate-800">${escapeHTML(b ? b.judul : '-')}</div>
                           <div class="text-[11px] text-slate-500">Masuk: ${e.tanggal_masuk}</div>
                         </td>
                         <td class="px-4 py-3">
-                          <div class="font-semibold text-slate-800">${escapeHTML(e.sumber_perolehan)}</div>
-                          <div class="text-xs text-slate-500">${formatRupiah(e.harga_satuan)}</div>
+                          <div class="font-medium text-slate-700">${escapeHTML(e.sumber_perolehan)}</div>
+                          <div class="text-[11px] text-slate-500">${formatRupiah(e.harga_satuan)}</div>
                         </td>
                         <td class="px-4 py-3">
-                          <span class="px-2 py-0.5 text-xs font-semibold border rounded-md ${kondisiBadge}">${escapeHTML(e.kondisi)}</span>
+                          <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${
+                            e.kondisi === 'Baik' ? 'bg-emerald-50 text-emerald-700' :
+                            e.kondisi === 'Rusak Ringan' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
+                          }">${escapeHTML(e.kondisi)}</span>
                         </td>
                         <td class="px-4 py-3">
-                          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${statusBadge}">${escapeHTML(e.status_pinjam)}</span>
+                          <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${
+                            e.status_pinjam === 'Tersedia' ? 'bg-blue-50 text-blue-700' :
+                            e.status_pinjam === 'Dipinjam' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'
+                          }">${escapeHTML(e.status_pinjam)}</span>
                         </td>
-                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                          <button type="button" onclick="openFormEksemplar(${e.id_eksemplar})" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer" title="Edit Eksemplar">
+                        <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                          <button type="button" onclick="openFormEksemplar(${e.id_eksemplar})" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer" title="Edit Eksemplar">
                             ${getIconHTML('edit', 'w-4 h-4')}
                           </button>
-                          <button type="button" onclick="deleteEksemplar(${e.id_eksemplar})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus Eksemplar">
+                          <button type="button" onclick="deleteEksemplar(${e.id_eksemplar})" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus Eksemplar">
                             ${getIconHTML('trash', 'w-4 h-4')}
                           </button>
                         </td>
@@ -1859,479 +1681,394 @@
     }
 
     // =========================================================================
-    // 9. HALAMAN 4: SIRKULASI PEMINJAMAN & PENGEMBALIAN
+    // 9. HALAMAN 4: SIRKULASI PEMINJAMAN 1X LANGSUNG & PENGEMBALIAN
     // =========================================================================
     function viewSirkulasi() {
       const tab = UI_STATE.sirkulasiTab;
+      const anggotaAktif = DB.anggota.filter(a => a.status_aktif);
+      const eksTersedia = DB.eksemplar.filter(e => e.status_pinjam === 'Tersedia' && e.kondisi !== 'Hilang');
+
+      // Daftar buku yang sedang dipinjam (untuk tab Pengembalian)
+      const activeLoans = [];
+      DB.peminjaman.forEach(pem => {
+        if (pem.status_transaksi !== 'Berjalan') return;
+        const anggota = DB.anggota.find(a => a.id_anggota === pem.id_anggota);
+        const dets = DB.detail_peminjaman.filter(d => d.id_peminjaman === pem.id_peminjaman && !d.tanggal_kembali);
+        dets.forEach(det => {
+          const eks = DB.eksemplar.find(e => e.id_eksemplar === det.id_eksemplar);
+          const buku = eks ? DB.buku.find(b => b.id_buku === eks.id_buku) : null;
+          activeLoans.push({ pem, det, eks, buku, anggota });
+        });
+      });
+
+      const qRet = UI_STATE.returnSearch.toLowerCase();
+      const filteredLoans = activeLoans.filter(item => {
+        if (!qRet) return true;
+        const nama = item.anggota ? item.anggota.nama_lengkap.toLowerCase() : '';
+        const nis = item.anggota ? item.anggota.nomor_induk.toLowerCase() : '';
+        const kode = item.eks ? item.eks.kode_inventaris.toLowerCase() : '';
+        const judul = item.buku ? item.buku.judul.toLowerCase() : '';
+        return nama.includes(qRet) || nis.includes(qRet) || kode.includes(qRet) || judul.includes(qRet);
+      });
+
       return `
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Sirkulasi Peminjaman &amp; Pengembalian</h2>
-              <p class="text-xs text-slate-500">Layani peminjaman dan pengembalian buku siswa/guru dengan cepat menggunakan pemindai barcode.</p>
+              <p class="text-xs text-slate-500">Proses peminjaman <strong>1x klik langsung</strong> tanpa membuka kamera atau pengembalian instan.</p>
             </div>
             <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
-              <button type="button" onclick="UI_STATE.sirkulasiTab='pinjam'; renderCurrentRoute();" class="px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer ${tab === 'pinjam' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}">
-                Peminjaman Baru
+              <button type="button" onclick="UI_STATE.sirkulasiTab='pinjam'; renderCurrentRoute();" class="px-4 py-1.5 text-xs font-bold rounded-lg cursor-pointer ${tab === 'pinjam' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}">
+                Peminjaman Langsung (1x)
               </button>
-              <button type="button" onclick="UI_STATE.sirkulasiTab='kembali'; renderCurrentRoute();" class="px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer ${tab === 'kembali' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}">
-                Pengembalian &amp; Pinjaman Aktif
+              <button type="button" onclick="UI_STATE.sirkulasiTab='kembali'; renderCurrentRoute();" class="px-4 py-1.5 text-xs font-bold rounded-lg cursor-pointer ${tab === 'kembali' ? 'bg-white text-blue-700 shadow-2xs' : 'text-slate-600'}">
+                Pengembalian (${activeLoans.length})
               </button>
             </div>
           </div>
 
-          ${tab === 'pinjam' ? renderTabPinjam() : renderTabKembali()}
+          ${tab === 'pinjam' ? `
+            <!-- FORM PEMINJAMAN 1X LANGSUNG TANPA KAMERA -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-5">
+              <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  ${getIconHTML('zap', 'w-5 h-5')}
+                </div>
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">Transaksi Pinjam 1x Langsung</h3>
+                  <p class="text-xs text-slate-500">Pilih anggota dan buku (atau tempel barcode USB), lalu klik simpan 1x langsung selesai.</p>
+                </div>
+              </div>
+
+              <form onsubmit="prosesPinjamSatuKaliLangsung(event)" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <!-- Pilih Peminjam -->
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">1. Pilih Anggota (Siswa / Guru) *</label>
+                    <select
+                      id="direct-loan-anggota"
+                      onchange="UI_STATE.selectedAnggotaId = this.value"
+                      required
+                      class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="">-- Pilih Nama Siswa / Guru --</option>
+                      ${anggotaAktif.map(a => `
+                        <option value="${a.id_anggota}" ${String(UI_STATE.selectedAnggotaId) === String(a.id_anggota) ? 'selected' : ''}>
+                          ${escapeHTML(a.nama_lengkap)} (${escapeHTML(a.nomor_induk)} &bull; ${a.tipe_anggota === 'Siswa' ? 'Kelas ' + escapeHTML(a.kelas) : 'Guru'})
+                        </option>
+                      `).join('')}
+                    </select>
+                  </div>
+
+                  <!-- Pilih Eksemplar Buku -->
+                  <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">2. Pilih Buku yang Dipinjam *</label>
+                    <select
+                      id="direct-loan-eksemplar"
+                      onchange="UI_STATE.selectedSingleEksId = this.value"
+                      required
+                      class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="">-- Pilih Kode &amp; Judul Buku Tersedia --</option>
+                      ${eksTersedia.map(e => {
+                        const b = DB.buku.find(bk => bk.id_buku === e.id_buku);
+                        return `
+                          <option value="${e.id_eksemplar}" ${String(UI_STATE.selectedSingleEksId) === String(e.id_eksemplar) ? 'selected' : ''}>
+                            [${escapeHTML(e.kode_inventaris)}] ${escapeHTML(b ? b.judul : '-')}
+                          </option>
+                        `;
+                      }).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Input Kilat Barcode USB (Opsional: Ketik/Scan NIS atau INV langsung terisi) -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex-1">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Atau Scan Barcode USB / Ketik Kode Cepat (Otomatis Memilih):</label>
+                    <input
+                      type="text"
+                      id="quick-usb-input"
+                      onkeydown="handleDirectUsbKeydown(event)"
+                      placeholder="Arahkan scanner USB ke kartu NIS atau label INV-2026-... lalu Enter"
+                      class="w-full px-3 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div class="w-full sm:w-44">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Lama Pinjam (Hari)</label>
+                    <input
+                      type="number"
+                      id="direct-loan-days"
+                      value="${UI_STATE.loanDays}"
+                      min="1"
+                      max="30"
+                      onchange="UI_STATE.loanDays = Number(this.value) || 7"
+                      class="w-full px-3 py-1.5 text-xs font-bold bg-white border border-slate-300 rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span class="text-xs text-slate-500">Jatuh tempo otomatis: <strong>${addDaysISO(getTodayISO(), UI_STATE.loanDays)}</strong></span>
+                  <button
+                    type="submit"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-bold rounded-xl shadow-sm transition cursor-pointer"
+                  >
+                    ${getIconHTML('check', 'w-4 h-4')}
+                    <span>Proses Pinjam 1x Langsung</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          ` : `
+            <!-- TAB PENGEMBALIAN CEPAT -->
+            <div class="space-y-4">
+              <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
+                <input
+                  type="text"
+                  value="${escapeHTML(UI_STATE.returnSearch)}"
+                  oninput="UI_STATE.returnSearch = this.value; renderCurrentRoute();"
+                  placeholder="Cari nama peminjam, NIS, kode inventaris (INV-...), atau judul buku..."
+                  class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
+                />
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th class="px-4 py-3">Peminjam</th>
+                        <th class="px-4 py-3">Buku &amp; Kode</th>
+                        <th class="px-4 py-3">Jatuh Tempo</th>
+                        <th class="px-4 py-3 text-right">Aksi 1-Klik</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${filteredLoans.length === 0 ? `
+                        <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">Tidak ada buku yang sedang dipinjam.</td></tr>
+                      ` : filteredLoans.map(item => {
+                        const today = getTodayISO();
+                        const isLate = item.pem.tanggal_jatuh_tempo < today;
+                        return `
+                          <tr class="hover:bg-slate-50/80">
+                            <td class="px-4 py-3">
+                              <div class="font-bold text-slate-900">${escapeHTML(item.anggota ? item.anggota.nama_lengkap : '-')}</div>
+                              <div class="text-xs text-slate-500">${escapeHTML(item.anggota ? item.anggota.nomor_induk : '')} &bull; ${item.anggota && item.anggota.kelas ? 'Kelas ' + escapeHTML(item.anggota.kelas) : 'Guru'}</div>
+                            </td>
+                            <td class="px-4 py-3">
+                              <div class="font-semibold text-slate-800">${escapeHTML(item.buku ? item.buku.judul : '-')}</div>
+                              <div class="font-mono text-xs text-blue-700 font-bold">${escapeHTML(item.eks ? item.eks.kode_inventaris : '')}</div>
+                            </td>
+                            <td class="px-4 py-3">
+                              <span class="font-semibold ${isLate ? 'text-rose-600' : 'text-slate-700'}">${item.pem.tanggal_jatuh_tempo}</span>
+                              ${isLate ? `<span class="block text-[11px] font-bold text-rose-600">Terlambat ${diffDays(item.pem.tanggal_jatuh_tempo, today)} hari</span>` : ''}
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                              <button type="button" onclick="kembalikanEksemplarLangsung(${item.eks ? item.eks.id_eksemplar : 0})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+                                ${getIconHTML('check', 'w-3.5 h-3.5')}
+                                <span>Kembalikan</span>
+                              </button>
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `}
         </div>
       `;
     }
 
-    function renderTabPinjam() {
-      const anggotaAktifList = DB.anggota.filter(a => a.status_aktif);
-      const eksTersediaList = DB.eksemplar.filter(e => e.status_pinjam === 'Tersedia' && e.kondisi !== 'Hilang' && e.kondisi !== 'Rusak Berat');
-      const today = getTodayISO();
-      const defaultDue = addDaysISO(today, 7);
-
-      const cartItems = UI_STATE.loanCartEksemplarIds
-        .map(id => DB.eksemplar.find(e => e.id_eksemplar === id))
-        .filter(Boolean);
-
-      return `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Kolom Kiri: Pilih Anggota & Scan Buku -->
-          <div class="lg:col-span-2 space-y-4">
-            <!-- Langkah 1: Anggota -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900">1. Identitas Peminjam (Siswa / Guru)</h3>
-                <button type="button" onclick="openBarcodeScanner('sirkulasi-anggota', 'Scan Kartu Anggota', 'Pindai barcode NIS/NIP pada kartu perpustakaan')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                  ${getIconHTML('scan', 'w-3.5 h-3.5')}
-                  <span>Scan Kartu Anggota</span>
-                </button>
-              </div>
-              <select
-                onchange="UI_STATE.selectedAnggotaId = this.value; renderCurrentRoute();"
-                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl"
-              >
-                <option value="">-- Pilih Siswa / Guru atau Scan Kartu Anggota --</option>
-                ${anggotaAktifList.map(a => `
-                  <option value="${a.id_anggota}" ${String(UI_STATE.selectedAnggotaId) === String(a.id_anggota) ? 'selected' : ''}>
-                    [${escapeHTML(a.nomor_induk)}] ${escapeHTML(a.nama_lengkap)} (${a.kelas ? 'Kelas ' + escapeHTML(a.kelas) : 'Guru'})
-                  </option>
-                `).join('')}
-              </select>
-            </div>
-
-            <!-- Langkah 2: Pilih / Scan Buku -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900">2. Daftar Buku yang Dipinjam (${cartItems.length} Buku)</h3>
-                <button type="button" onclick="openBarcodeScanner('sirkulasi-buku', 'Scan Barcode Buku Dipinjam', 'Pindai barcode pada punggung buku (bisa beruntun)')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                  ${getIconHTML('scan', 'w-3.5 h-3.5')}
-                  <span>Scan Barcode Buku</span>
-                </button>
-              </div>
-
-              <div class="flex gap-2">
-                <select id="manual-select-eksemplar" class="flex-1 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-xl">
-                  <option value="">-- Tambah Eksemplar Buku Secara Manual --</option>
-                  ${eksTersediaList.map(e => {
-                    const b = DB.buku.find(bk => bk.id_buku === e.id_buku);
-                    return `<option value="${e.id_eksemplar}">[${escapeHTML(e.kode_inventaris)}] ${escapeHTML(b ? b.judul : '-')}</option>`;
-                  }).join('')}
-                </select>
-                <button type="button" onclick="addManualEksemplarToCart()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                  + Tambah
-                </button>
-              </div>
-
-              <div class="border border-slate-200 rounded-xl divide-y divide-slate-100">
-                ${cartItems.length === 0 ? `
-                  <div class="p-6 text-center text-xs text-slate-500">Belum ada buku di daftar peminjaman. Klik <strong>Scan Barcode Buku</strong> atau pilih dari daftar di atas.</div>
-                ` : cartItems.map(eks => {
-                  const b = DB.buku.find(bk => bk.id_buku === eks.id_buku);
-                  return `
-                    <div class="p-3 flex items-center justify-between gap-3">
-                      <div>
-                        <span class="font-mono text-xs font-bold text-blue-700">${escapeHTML(eks.kode_inventaris)}</span>
-                        <div class="text-xs sm:text-sm font-semibold text-slate-900">${escapeHTML(b ? b.judul : '-')}</div>
-                      </div>
-                      <button type="button" onclick="removeFromLoanCart(${eks.id_eksemplar})" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Hapus dari daftar">
-                        ${getIconHTML('trash', 'w-4 h-4')}
-                      </button>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </div>
-
-          <!-- Kolom Kanan: Konfirmasi Transaksi -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 h-fit">
-            <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">3. Konfirmasi Peminjaman</h3>
-            <form onsubmit="prosesSimpanPeminjaman(event)" class="space-y-3.5 text-xs sm:text-sm">
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Tanggal Pinjam</label>
-                <input type="date" id="pinjam-tanggal" value="${today}" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1">Tanggal Jatuh Tempo (Default 7 Hari)</label>
-                <input type="date" id="pinjam-tempo" value="${defaultDue}" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-              </div>
-              <div class="p-3 rounded-xl bg-blue-50 text-blue-900 text-xs space-y-1">
-                <div>Total Buku: <strong>${cartItems.length} Eksemplar</strong></div>
-                <div>Petugas: <strong>${escapeHTML((DB.petugas.find(p => p.id_petugas === DB.activePetugasId) || {}).nama_petugas || '-')}</strong></div>
-              </div>
-              <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-xs cursor-pointer">
-                Simpan Transaksi Peminjaman
-              </button>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function addManualEksemplarToCart() {
-      const sel = document.getElementById('manual-select-eksemplar');
-      const id = Number(sel ? sel.value : 0);
-      if (!id) {
-        showToast('Pilih eksemplar buku terlebih dahulu.', 'warning');
-        return;
-      }
-      if (UI_STATE.loanCartEksemplarIds.includes(id)) {
-        showToast('Buku sudah ada di daftar peminjaman.', 'warning');
-        return;
-      }
-      UI_STATE.loanCartEksemplarIds.push(id);
-      renderCurrentRoute();
-    }
-
-    function removeFromLoanCart(idEksemplar) {
-      UI_STATE.loanCartEksemplarIds = UI_STATE.loanCartEksemplarIds.filter(id => id !== idEksemplar);
-      renderCurrentRoute();
-    }
-
-    function prosesSimpanPeminjaman(e) {
+    function handleDirectUsbKeydown(e) {
+      if (e.key !== 'Enter') return;
       e.preventDefault();
-      const idAnggota = Number(UI_STATE.selectedAnggotaId);
-      if (!idAnggota) {
-        showToast('Pilih atau scan kartu anggota peminjam terlebih dahulu.', 'error');
-        return;
-      }
-      if (UI_STATE.loanCartEksemplarIds.length === 0) {
-        showToast('Tambahkan minimal 1 buku ke daftar peminjaman.', 'error');
+      const val = e.target.value.trim();
+      if (!val) return;
+      e.target.value = '';
+
+      const anggota = DB.anggota.find(a => a.status_aktif && a.nomor_induk.toLowerCase() === val.toLowerCase());
+      if (anggota) {
+        UI_STATE.selectedAnggotaId = String(anggota.id_anggota);
+        playBeep('success');
+        renderCurrentRoute();
+        showToast(`Peminjam dipilih: ${anggota.nama_lengkap}`, 'info');
         return;
       }
 
-      const tglPinjam = document.getElementById('pinjam-tanggal').value;
-      const tglTempo = document.getElementById('pinjam-tempo').value;
+      const eks = DB.eksemplar.find(item => item.kode_inventaris.toLowerCase() === val.toLowerCase());
+      if (eks) {
+        if (eks.status_pinjam !== 'Tersedia') {
+          playBeep('error');
+          showToast(`Buku ${eks.kode_inventaris} sedang tidak tersedia (${eks.status_pinjam}).`, 'error');
+          return;
+        }
+        UI_STATE.selectedSingleEksId = String(eks.id_eksemplar);
+        playBeep('success');
+        renderCurrentRoute();
+        showToast(`Buku dipilih: ${eks.kode_inventaris}`, 'info');
+        return;
+      }
+
+      playBeep('error');
+      showToast(`Kode "${val}" tidak ditemukan di data anggota maupun eksemplar.`, 'warning');
+    }
+
+    function prosesPinjamSatuKaliLangsung(e) {
+      e.preventDefault();
+      const idAnggota = Number(document.getElementById('direct-loan-anggota').value);
+      const idEksemplar = Number(document.getElementById('direct-loan-eksemplar').value);
+      const days = Math.max(1, Number(document.getElementById('direct-loan-days').value) || 7);
+
+      if (!idAnggota || !idEksemplar) {
+        showToast('Silakan pilih anggota dan buku terlebih dahulu.', 'error');
+        return;
+      }
+
+      const anggota = DB.anggota.find(a => a.id_anggota === idAnggota);
+      const eks = DB.eksemplar.find(item => item.id_eksemplar === idEksemplar);
+      if (!anggota || !eks || eks.status_pinjam !== 'Tersedia') {
+        showToast('Buku sudah dipinjam atau tidak tersedia.', 'error');
+        return;
+      }
+
+      const today = getTodayISO();
+      const jatuhTempo = addDaysISO(today, days);
       const newPemId = getNextId(DB.peminjaman, 'id_peminjaman');
 
       DB.peminjaman.push({
         id_peminjaman: newPemId,
         id_anggota: idAnggota,
-        id_petugas: DB.activePetugasId,
-        tanggal_pinjam: tglPinjam,
-        tanggal_jatuh_tempo: tglTempo,
+        id_petugas: Number(DB.activePetugasId) || 1,
+        tanggal_pinjam: today,
+        tanggal_jatuh_tempo: jatuhTempo,
         status_transaksi: 'Berjalan'
       });
 
-      UI_STATE.loanCartEksemplarIds.forEach(idEks => {
-        DB.detail_peminjaman.push({
-          id_detail: getNextId(DB.detail_peminjaman, 'id_detail'),
-          id_peminjaman: newPemId,
-          id_eksemplar: idEks,
-          tanggal_kembali: null,
-          kondisi_saat_kembali: null,
-          catatan: ''
-        });
-        const eks = DB.eksemplar.find(item => item.id_eksemplar === idEks);
-        if (eks) eks.status_pinjam = 'Dipinjam';
+      DB.detail_peminjaman.push({
+        id_detail: getNextId(DB.detail_peminjaman, 'id_detail'),
+        id_peminjaman: newPemId,
+        id_eksemplar: idEksemplar,
+        tanggal_kembali: null,
+        kondisi_saat_kembali: null,
+        catatan: ''
       });
 
-      UI_STATE.loanCartEksemplarIds = [];
-      UI_STATE.selectedAnggotaId = '';
-      UI_STATE.sirkulasiTab = 'kembali';
+      eks.status_pinjam = 'Dipinjam';
+
+      UI_STATE.selectedSingleEksId = '';
       saveDB();
       renderCurrentRoute();
-      showToast('Transaksi peminjaman berhasil disimpan!', 'success');
+      playBeep('success');
+      showToast(`Berhasil! ${anggota.nama_lengkap} meminjam ${eks.kode_inventaris} (Tempo: ${jatuhTempo}).`, 'success');
     }
 
-    function renderTabKembali() {
+    function kembalikanEksemplarLangsung(idEksemplar) {
+      const eks = DB.eksemplar.find(e => e.id_eksemplar === Number(idEksemplar));
+      if (!eks) return;
+
+      const det = DB.detail_peminjaman.find(d => d.id_eksemplar === eks.id_eksemplar && !d.tanggal_kembali);
       const today = getTodayISO();
-      const q = UI_STATE.returnSearch.toLowerCase();
 
-      const activeItems = [];
-      DB.detail_peminjaman.forEach(det => {
-        if (det.tanggal_kembali) return;
-        const pem = DB.peminjaman.find(p => p.id_peminjaman === det.id_peminjaman);
-        const eks = DB.eksemplar.find(e => e.id_eksemplar === det.id_eksemplar);
-        const buku = eks ? DB.buku.find(b => b.id_buku === eks.id_buku) : null;
-        const anggota = pem ? DB.anggota.find(a => a.id_anggota === pem.id_anggota) : null;
+      if (det) {
+        det.tanggal_kembali = today;
+        det.kondisi_saat_kembali = eks.kondisi;
+        det.catatan = 'Dikembalikan';
 
-        const matchQ = !q ||
-          (eks && eks.kode_inventaris.toLowerCase().includes(q)) ||
-          (buku && buku.judul.toLowerCase().includes(q)) ||
-          (anggota && anggota.nama_lengkap.toLowerCase().includes(q));
-
-        if (matchQ) {
-          const telat = pem ? diffDays(pem.tanggal_jatuh_tempo, today) : 0;
-          activeItems.push({ det, pem, eks, buku, anggota, telat });
+        const sisaAktif = DB.detail_peminjaman.filter(d => d.id_peminjaman === det.id_peminjaman && !d.tanggal_kembali);
+        if (sisaAktif.length === 0) {
+          const pem = DB.peminjaman.find(p => p.id_peminjaman === det.id_peminjaman);
+          if (pem) pem.status_transaksi = 'Selesai';
         }
-      });
-
-      return `
-        <div class="space-y-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row gap-3">
-            <div class="flex-1 relative">
-              <span class="absolute left-3 top-2.5 text-slate-400">${getIconHTML('search', 'w-4 h-4')}</span>
-              <input
-                type="text"
-                value="${escapeHTML(UI_STATE.returnSearch)}"
-                oninput="UI_STATE.returnSearch = this.value; renderCurrentRoute();"
-                placeholder="Cari nama peminjam, kode inventaris, atau judul buku..."
-                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <button type="button" onclick="openBarcodeScanner('sirkulasi-kembali', 'Scan Barcode Pengembalian Buku', 'Pindai barcode buku yang dikembalikan siswa')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-              ${getIconHTML('scan', 'w-4 h-4')}
-              <span>Scan Buku Kembali</span>
-            </button>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                  <tr>
-                    <th class="px-4 py-3">Peminjam</th>
-                    <th class="px-4 py-3">Kode &amp; Judul Buku</th>
-                    <th class="px-4 py-3">Tgl Pinjam / Tempo</th>
-                    <th class="px-4 py-3">Status Waktu</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${activeItems.length === 0 ? `
-                    <tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Tidak ada buku yang sedang dipinjam saat ini.</td></tr>
-                  ` : activeItems.map(item => `
-                    <tr class="hover:bg-slate-50/80">
-                      <td class="px-4 py-3">
-                        <div class="font-bold text-slate-900">${escapeHTML(item.anggota ? item.anggota.nama_lengkap : '-')}</div>
-                        <div class="text-xs text-slate-500">${escapeHTML(item.anggota && item.anggota.kelas ? 'Kelas ' + item.anggota.kelas : 'Guru')}</div>
-                      </td>
-                      <td class="px-4 py-3">
-                        <div class="font-mono text-xs font-bold text-blue-700">${escapeHTML(item.eks ? item.eks.kode_inventaris : '-')}</div>
-                        <div class="font-medium text-slate-800">${escapeHTML(item.buku ? item.buku.judul : '-')}</div>
-                      </td>
-                      <td class="px-4 py-3 text-xs">
-                        <div>Pinjam: ${item.pem ? item.pem.tanggal_pinjam : '-'}</div>
-                        <div class="font-semibold">Tempo: ${item.pem ? item.pem.tanggal_jatuh_tempo : '-'}</div>
-                      </td>
-                      <td class="px-4 py-3">
-                        ${item.telat > 0
-                          ? `<span class="px-2.5 py-0.5 text-xs font-bold bg-rose-100 text-rose-700 rounded-full">Terlambat ${item.telat} hari</span>`
-                          : `<span class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full">Masih Berlaku</span>`
-                        }
-                      </td>
-                      <td class="px-4 py-3 text-right">
-                        <button type="button" onclick="openModalKembalikanBuku(${item.det.id_detail})" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer">
-                          Terima Kembali
-                        </button>
-                      </td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openModalKembalikanBuku(idDetail) {
-      const det = DB.detail_peminjaman.find(d => d.id_detail === idDetail);
-      if (!det) return;
-      const eks = DB.eksemplar.find(e => e.id_eksemplar === det.id_eksemplar);
-      const buku = eks ? DB.buku.find(b => b.id_buku === eks.id_buku) : null;
-      const pem = DB.peminjaman.find(p => p.id_peminjaman === det.id_peminjaman);
-      const anggota = pem ? DB.anggota.find(a => a.id_anggota === pem.id_anggota) : null;
-
-      openAppModal('Proses Pengembalian Buku', `
-        <form onsubmit="prosesKembalikanBuku(event, ${idDetail})" class="space-y-4 text-xs sm:text-sm">
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <div class="font-mono text-xs font-bold text-blue-700">${escapeHTML(eks ? eks.kode_inventaris : '-')}</div>
-            <div class="font-bold text-slate-900">${escapeHTML(buku ? buku.judul : '-')}</div>
-            <div class="text-xs text-slate-600">Peminjam: <strong>${escapeHTML(anggota ? anggota.nama_lengkap : '-')}</strong></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Tanggal Kembali</label>
-              <input type="date" id="kembali-tanggal" value="${getTodayISO()}" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-700 mb-1">Kondisi Fisik Saat Kembali</label>
-              <select id="kembali-kondisi" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl">
-                <option value="Baik">Baik (Kembali Tersedia di Rak)</option>
-                <option value="Rusak Ringan">Rusak Ringan</option>
-                <option value="Rusak Berat">Rusak Berat</option>
-                <option value="Hilang">Hilang (Tidak Tersedia)</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Catatan Petugas (Opsional)</label>
-            <input type="text" id="kembali-catatan" placeholder="Misal: Sampul sedikit terlipat / Lengkap" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl" />
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeAppModal()" class="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer">Batal</button>
-            <button type="submit" class="px-4 py-2 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl cursor-pointer">Konfirmasi Pengembalian</button>
-          </div>
-        </form>
-      `);
-    }
-
-    function prosesKembalikanBuku(e, idDetail) {
-      e.preventDefault();
-      const det = DB.detail_peminjaman.find(d => d.id_detail === idDetail);
-      if (!det) return;
-
-      const tglKembali = document.getElementById('kembali-tanggal').value;
-      const kondisi = document.getElementById('kembali-kondisi').value;
-      const catatan = document.getElementById('kembali-catatan').value.trim();
-
-      det.tanggal_kembali = tglKembali;
-      det.kondisi_saat_kembali = kondisi;
-      det.catatan = catatan;
-
-      const eks = DB.eksemplar.find(item => item.id_eksemplar === det.id_eksemplar);
-      if (eks) {
-        eks.kondisi = kondisi;
-        eks.status_pinjam = (kondisi === 'Hilang' || kondisi === 'Rusak Berat') ? 'Tidak Dipinjamkan' : 'Tersedia';
       }
 
-      const sisaBelumKembali = DB.detail_peminjaman.filter(d => d.id_peminjaman === det.id_peminjaman && !d.tanggal_kembali);
-      if (sisaBelumKembali.length === 0) {
-        const pem = DB.peminjaman.find(p => p.id_peminjaman === det.id_peminjaman);
-        if (pem) pem.status_transaksi = 'Selesai';
-      }
-
+      eks.status_pinjam = 'Tersedia';
       saveDB();
-      closeAppModal();
       renderCurrentRoute();
-      showToast('Pengembalian buku berhasil dicatat.', 'success');
+      playBeep('success');
+      showToast(`Buku ${eks.kode_inventaris} berhasil dikembalikan!`, 'success');
     }
 
     // =========================================================================
-    // 10. HALAMAN 5: ANGGOTA (SISWA & GURU + KARTU ANGGOTA + KENAIKAN KELAS)
+    // 10. HALAMAN 5: DATA ANGGOTA & KARTU PERPUSTAKAAN MINIMALIS
     // =========================================================================
-    function getMemberInitials(name) {
-      const parts = String(name || 'A').trim().split(/\s+/);
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[1][0]).toUpperCase();
-    }
-
-    function getMemberActiveLoanCount(idAnggota) {
-      let count = 0;
-      DB.peminjaman.forEach(p => {
-        if (p.id_anggota === idAnggota && p.status_transaksi === 'Berjalan') {
-          const unreturned = DB.detail_peminjaman.filter(d => d.id_peminjaman === p.id_peminjaman && !d.tanggal_kembali);
-          count += unreturned.length;
-        }
-      });
-      return count;
-    }
-
     function viewAnggota() {
       const q = UI_STATE.anggotaSearch.toLowerCase();
       const tipe = UI_STATE.anggotaTipe;
-      const kelasFilter = UI_STATE.anggotaKelas;
+      const kelas = UI_STATE.anggotaKelas;
 
       const daftarKelas = [...new Set(DB.anggota.filter(a => a.kelas).map(a => a.kelas))].sort();
-      const totalSiswaAktif = DB.anggota.filter(a => a.tipe_anggota === 'Siswa' && a.status_aktif).length;
-      const totalGuruAktif = DB.anggota.filter(a => a.tipe_anggota === 'Guru' && a.status_aktif).length;
-      const totalNonaktif = DB.anggota.filter(a => !a.status_aktif).length;
-
       const filtered = DB.anggota.filter(a => {
-        const matchQ = !q ||
-          a.nama_lengkap.toLowerCase().includes(q) ||
-          a.nomor_induk.toLowerCase().includes(q) ||
-          (a.kelas && a.kelas.toLowerCase().includes(q));
-        const matchTipe = !tipe || a.tipe_anggota === tipe;
-        const matchKelas = !kelasFilter || a.kelas === kelasFilter;
-        return matchQ && matchTipe && matchKelas;
+        const matchQ = !q || a.nama_lengkap.toLowerCase().includes(q) || a.nomor_induk.toLowerCase().includes(q);
+        const matchT = !tipe || a.tipe_anggota === tipe;
+        const matchK = !kelas || a.kelas === kelas;
+        return matchQ && matchT && matchK;
       });
+
+      const aktifCount = DB.anggota.filter(a => a.status_aktif).length;
+      const nonaktifCount = DB.anggota.length - aktifCount;
 
       return `
         <div class="space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Data Anggota &amp; Kartu Perpustakaan</h2>
-              <p class="text-xs text-slate-500">Kelola keanggotaan siswa/guru, terbitkan kartu anggota ber-barcode, impor dari Excel, dan kenaikan kelas massal.</p>
+              <p class="text-xs text-slate-500">Kelola data siswa &amp; guru, cetak kartu anggota minimalis, impor CSV, dan naik kelas massal.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="openModalImportAnggota()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openModalImportAnggota()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('upload', 'w-4 h-4')}
-                <span>Impor Excel/CSV</span>
+                <span>Impor Siswa</span>
               </button>
-              <button type="button" onclick="UI_STATE.cetakMode='anggota'; navigateTo('#/cetak')" class="inline-flex items-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
-                ${getIconHTML('id-card', 'w-4 h-4')}
-                <span>Cetak Kartu Massal</span>
-              </button>
-              <button type="button" onclick="openModalKenaikanKelas()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openModalKenaikanKelas()" class="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('refresh-cw', 'w-4 h-4')}
                 <span>Naik Kelas</span>
               </button>
-              <button type="button" onclick="openFormAnggota()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
+              <button type="button" onclick="openFormAnggota()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer">
                 ${getIconHTML('plus', 'w-4 h-4')}
                 <span>Tambah Anggota</span>
               </button>
             </div>
           </div>
 
-          <!-- Ringkasan Anggota -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="grid grid-cols-3 gap-3">
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Terdaftar</div>
-              <div class="text-xl font-extrabold text-slate-900 mt-0.5">${DB.anggota.length} <span class="text-xs font-normal text-slate-500">orang</span></div>
+              <div class="text-[11px] text-slate-500 font-semibold">TOTAL TERDAFTAR</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-0.5">${DB.anggota.length} orang</div>
             </div>
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-              <div class="text-[11px] font-semibold text-blue-600 uppercase">Siswa Aktif</div>
-              <div class="text-xl font-extrabold text-blue-700 mt-0.5">${totalSiswaAktif} <span class="text-xs font-normal text-slate-500">siswa</span></div>
+              <div class="text-[11px] text-slate-500 font-semibold">ANGGOTA AKTIF</div>
+              <div class="text-lg font-extrabold text-emerald-600 mt-0.5">${aktifCount} orang</div>
             </div>
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-              <div class="text-[11px] font-semibold text-purple-600 uppercase">Guru &amp; Staf</div>
-              <div class="text-xl font-extrabold text-purple-700 mt-0.5">${totalGuruAktif} <span class="text-xs font-normal text-slate-500">guru</span></div>
-            </div>
-            <div class="bg-white p-3.5 rounded-2xl border border-slate-200">
-              <div class="text-[11px] font-semibold text-slate-500 uppercase">Alumni / Nonaktif</div>
-              <div class="text-xl font-extrabold text-slate-700 mt-0.5">${totalNonaktif} <span class="text-xs font-normal text-slate-500">arsip</span></div>
+              <div class="text-[11px] text-slate-500 font-semibold">ALUMNI / NONAKTIF</div>
+              <div class="text-lg font-extrabold text-slate-500 mt-0.5">${nonaktifCount} arsip</div>
             </div>
           </div>
 
-          <!-- Filter -->
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div class="sm:col-span-2 relative">
-              <span class="absolute left-3 top-2.5 text-slate-400">${getIconHTML('search', 'w-4 h-4')}</span>
-              <input
-                type="text"
-                value="${escapeHTML(UI_STATE.anggotaSearch)}"
-                oninput="UI_STATE.anggotaSearch = this.value; renderCurrentRoute();"
-                placeholder="Cari NIS/NIP, nama lengkap, atau wali kelas..."
-                class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
-              />
-            </div>
-            <select onchange="UI_STATE.anggotaTipe = this.value; renderCurrentRoute();" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
-              <option value="">Semua Tipe Anggota</option>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              value="${escapeHTML(UI_STATE.anggotaSearch)}"
+              oninput="UI_STATE.anggotaSearch = this.value; renderCurrentRoute();"
+              placeholder="Cari NIS/NIP atau nama anggota..."
+              class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl"
+            />
+            <select onchange="UI_STATE.anggotaTipe = this.value; renderCurrentRoute();" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+              <option value="">Semua Tipe (Siswa &amp; Guru)</option>
               <option value="Siswa" ${tipe === 'Siswa' ? 'selected' : ''}>Siswa</option>
               <option value="Guru" ${tipe === 'Guru' ? 'selected' : ''}>Guru</option>
             </select>
-            <select onchange="UI_STATE.anggotaKelas = this.value; renderCurrentRoute();" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
+            <select onchange="UI_STATE.anggotaKelas = this.value; renderCurrentRoute();" class="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl">
               <option value="">Semua Kelas</option>
-              ${daftarKelas.map(kls => `<option value="${escapeHTML(kls)}" ${kelasFilter === kls ? 'selected' : ''}>Kelas ${escapeHTML(kls)}</option>`).join('')}
+              ${daftarKelas.map(k => `<option value="${escapeHTML(k)}" ${kelas === k ? 'selected' : ''}>Kelas ${escapeHTML(k)}</option>`).join('')}
             </select>
           </div>
 
-          <!-- Tabel Anggota -->
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs sm:text-sm">
@@ -2339,65 +2076,54 @@
                   <tr>
                     <th class="px-4 py-3">Anggota</th>
                     <th class="px-4 py-3">NIS / NIP</th>
-                    <th class="px-4 py-3">Kelas / Jabatan</th>
-                    <th class="px-4 py-3 text-center">Pinjaman Aktif</th>
+                    <th class="px-4 py-3">Tipe &amp; Kelas</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3 text-right">Kartu &amp; Aksi</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${filtered.length === 0 ? `
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Tidak ada anggota yang sesuai dengan filter pencarian.</td></tr>
-                  ` : filtered.map(a => {
-                    const pinjamAktif = getMemberActiveLoanCount(a.id_anggota);
-                    const avatarColor = a.tipe_anggota === 'Guru'
-                      ? 'bg-purple-100 text-purple-700 border-purple-200'
-                      : (a.jenis_kelamin === 'P' ? 'bg-pink-100 text-pink-700 border-pink-200' : 'bg-blue-100 text-blue-700 border-blue-200');
+                  ${filtered.map(a => {
+                    const initials = a.nama_lengkap.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
                     return `
-                    <tr class="hover:bg-slate-50/80 ${!a.status_aktif ? 'opacity-65' : ''}">
-                      <td class="px-4 py-3">
-                        <div class="flex items-center gap-3">
-                          <div class="w-9 h-9 rounded-xl border font-bold text-xs flex items-center justify-center shrink-0 ${avatarColor}">
-                            ${escapeHTML(getMemberInitials(a.nama_lengkap))}
+                      <tr class="hover:bg-slate-50/80">
+                        <td class="px-4 py-3">
+                          <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
+                              ${escapeHTML(initials)}
+                            </div>
+                            <div>
+                              <div class="font-bold text-slate-900">${escapeHTML(a.nama_lengkap)}</div>
+                              ${a.kontak ? `<div class="text-[11px] text-slate-500">${escapeHTML(a.kontak)}</div>` : ''}
+                            </div>
                           </div>
-                          <div>
-                            <div class="font-bold text-slate-900">${escapeHTML(a.nama_lengkap)}</div>
-                            <div class="text-[11px] text-slate-500">${escapeHTML(a.kontak || (a.berlaku_hingga ? 'Berlaku s/d ' + a.berlaku_hingga : 'Anggota Perpustakaan'))}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td class="px-4 py-3 font-mono font-semibold text-slate-800">${escapeHTML(a.nomor_induk)}</td>
-                      <td class="px-4 py-3">
-                        <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${a.tipe_anggota === 'Guru' ? 'bg-purple-50 text-purple-700' : 'bg-blue-50 text-blue-700'}">
-                          ${escapeHTML(a.tipe_anggota)}
-                        </span>
-                        ${a.kelas ? `<span class="ml-1.5 font-semibold text-slate-700">Kelas ${escapeHTML(a.kelas)}</span>` : ''}
-                      </td>
-                      <td class="px-4 py-3 text-center">
-                        ${pinjamAktif > 0
-                          ? `<span class="px-2.5 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 rounded-full">${pinjamAktif} buku</span>`
-                          : `<span class="text-xs text-slate-400">0 buku</span>`
-                        }
-                      </td>
-                      <td class="px-4 py-3">
-                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full ${a.status_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
-                          ${a.status_aktif ? 'Aktif' : 'Nonaktif / Lulus'}
-                        </span>
-                      </td>
-                      <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                        <button type="button" onclick="openModalKartuAnggota(${a.id_anggota})" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-lg cursor-pointer" title="Lihat & Cetak Kartu Anggota">
-                          ${getIconHTML('id-card', 'w-3.5 h-3.5')}
-                          <span>Kartu</span>
-                        </button>
-                        <button type="button" onclick="openFormAnggota(${a.id_anggota})" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer" title="Edit Data">
-                          ${getIconHTML('edit', 'w-4 h-4')}
-                        </button>
-                        <button type="button" onclick="toggleStatusAnggota(${a.id_anggota})" class="px-2 py-1 text-xs font-semibold border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer">
-                          ${a.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}
-                        </button>
-                      </td>
-                    </tr>
-                  `;}).join('')}
+                        </td>
+                        <td class="px-4 py-3 font-mono font-semibold text-slate-700">${escapeHTML(a.nomor_induk)}</td>
+                        <td class="px-4 py-3">
+                          <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${a.tipe_anggota === 'Siswa' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">
+                            ${escapeHTML(a.tipe_anggota)}
+                          </span>
+                          ${a.kelas ? `<span class="ml-1.5 font-bold text-slate-700">Kelas ${escapeHTML(a.kelas)}</span>` : ''}
+                        </td>
+                        <td class="px-4 py-3">
+                          <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${a.status_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                            ${a.status_aktif ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </td>
+                        <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                          <button type="button" onclick="openModalKartuAnggota(${a.id_anggota})" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg cursor-pointer">
+                            ${getIconHTML('id-card', 'w-3.5 h-3.5')}
+                            <span>Kartu</span>
+                          </button>
+                          <button type="button" onclick="openFormAnggota(${a.id_anggota})" class="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer" title="Edit Anggota">
+                            ${getIconHTML('edit', 'w-4 h-4')}
+                          </button>
+                          <button type="button" onclick="toggleStatusAnggota(${a.id_anggota})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer">
+                            ${a.status_aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
@@ -2406,98 +2132,88 @@
       `;
     }
 
-    function buildMemberCardHTML(anggota, includeBack = true) {
+    // Desain Kartu Anggota Minimalis & Ringkas (Standar Kartu ID-1 85.6mm x 54mm)
+    function buildMemberCardHTML(anggota, includeBack = false) {
       const profil = DB.profilSekolah || DEFAULT_DB.profilSekolah;
-      const isGuru = anggota.tipe_anggota === 'Guru';
-      const headerBg = isGuru ? 'from-purple-700 to-indigo-800' : 'from-blue-600 to-indigo-700';
-      const avatarBg = isGuru
-        ? 'bg-purple-100 text-purple-800 border-purple-300'
-        : (anggota.jenis_kelamin === 'P' ? 'bg-pink-100 text-pink-800 border-pink-300' : 'bg-sky-100 text-sky-800 border-sky-300');
-      const berlaku = anggota.berlaku_hingga || '2027-06-30';
+      const initials = anggota.nama_lengkap.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
 
       return `
-        <div class="grid grid-cols-1 ${includeBack ? 'md:grid-cols-2' : ''} gap-4">
-          <!-- SISI DEPAN KARTU -->
-          <div class="member-card-surface border-2 ${isGuru ? 'border-purple-800' : 'border-blue-800'} rounded-2xl overflow-hidden bg-white shadow-xs flex flex-col justify-between">
-            <div class="bg-gradient-to-r ${headerBg} text-white px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="grid grid-cols-1 ${includeBack ? 'sm:grid-cols-2' : ''} gap-3 justify-items-center">
+          <!-- SISI DEPAN KARTU MINIMALIS -->
+          <div class="member-card-surface w-full max-w-[330px] border border-slate-300 rounded-xl overflow-hidden bg-white shadow-2xs flex flex-col justify-between">
+            <!-- Kop Ringkas -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white px-3 py-2 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0 overflow-hidden">
-                  ${renderSchoolLogoHTML('w-5 h-5')}
+                <div class="w-6 h-6 rounded-md bg-white/15 flex items-center justify-center shrink-0 p-1">
+                  ${renderSchoolLogoHTML('w-4 h-4')}
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[11px] font-extrabold tracking-wide uppercase truncate">${escapeHTML(profil.nama_sekolah)}</div>
-                  <div class="text-[9px] text-blue-100 truncate">${escapeHTML(profil.alamat_sekolah)}</div>
+                  <div class="text-[10px] font-extrabold tracking-tight truncate uppercase">${escapeHTML(profil.nama_sekolah)}</div>
+                  <div class="text-[8px] text-blue-100 truncate">KARTU PERPUSTAKAAN</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider bg-white/20 rounded-full shrink-0">
-                KARTU ${escapeHTML(anggota.tipe_anggota)}
+              <span class="px-1.5 py-0.5 text-[8px] font-bold bg-white/20 rounded uppercase shrink-0">
+                ${escapeHTML(anggota.tipe_anggota)}
               </span>
             </div>
 
-            <div class="p-4 flex items-center gap-3.5">
-              <div class="w-14 h-16 rounded-xl border-2 ${avatarBg} flex flex-col items-center justify-center shrink-0">
-                <span class="text-base font-extrabold">${escapeHTML(getMemberInitials(anggota.nama_lengkap))}</span>
-                <span class="text-[9px] font-semibold uppercase mt-0.5">${anggota.jenis_kelamin === 'P' ? 'Siswi/Ibu' : 'Siswa/Bpk'}</span>
+            <!-- Identitas Ringkas -->
+            <div class="px-3 py-2.5 flex items-center gap-2.5 bg-white">
+              <div class="w-11 h-12 rounded-lg bg-slate-100 border border-slate-200 flex flex-col items-center justify-center shrink-0">
+                <span class="text-sm font-extrabold text-blue-700">${escapeHTML(initials)}</span>
+                <span class="text-[7px] font-bold text-slate-500 uppercase mt-0.5">${anggota.kelas ? 'KLS ' + escapeHTML(anggota.kelas) : 'GURU'}</span>
               </div>
-              <div class="min-w-0 flex-1 space-y-1">
-                <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHTML(anggota.nama_lengkap)}</div>
-                <div class="text-xs text-slate-600">
-                  ${isGuru ? 'NIP' : 'NIS/NISN'}: <span class="font-mono font-bold text-slate-900">${escapeHTML(anggota.nomor_induk)}</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                  <span class="px-2 py-0.5 font-semibold rounded-md ${isGuru ? 'bg-purple-50 text-purple-700' : 'bg-blue-50 text-blue-700'}">
-                    ${anggota.kelas ? 'Kelas ' + escapeHTML(anggota.kelas) : 'Tenaga Pendidik'}
-                  </span>
-                  <span class="text-slate-500">Berlaku s/d: <strong>${escapeHTML(berlaku)}</strong></span>
-                </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHTML(anggota.nama_lengkap)}</div>
+                <div class="text-[10px] text-slate-600 font-mono">NIS/NIP: <strong class="text-slate-800">${escapeHTML(anggota.nomor_induk)}</strong></div>
+                <div class="text-[9px] text-slate-500">Berlaku s/d: ${escapeHTML(anggota.berlaku_hingga || '2027-06-30')}</div>
               </div>
             </div>
 
-            <div class="px-4 pb-3 pt-2 bg-slate-50 border-t border-slate-200 flex items-end justify-between gap-3">
+            <!-- Barcode Minimalis -->
+            <div class="px-3 pb-2 pt-1 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
               <div class="flex flex-col items-center">
-                <svg class="barcode-svg w-36 h-8" data-code="${escapeHTML(anggota.nomor_induk)}" data-height="32"></svg>
-                <span class="font-mono text-[10px] font-extrabold tracking-widest text-slate-800 mt-0.5">${escapeHTML(anggota.nomor_induk)}</span>
+                <svg class="barcode-svg h-7 w-36" data-code="${escapeHTML(anggota.nomor_induk)}" data-height="26"></svg>
+                <span class="font-mono text-[9px] font-bold tracking-wider text-slate-800">${escapeHTML(anggota.nomor_induk)}</span>
               </div>
-              <div class="text-right text-[9px] text-slate-600 leading-tight">
+              <div class="text-right text-[8px] text-slate-500 leading-tight">
                 <div>Kepala Perpustakaan,</div>
-                <div class="font-bold text-slate-900 mt-3 underline">${escapeHTML(profil.kepala_perpus)}</div>
+                <div class="font-bold text-slate-800 mt-2.5 truncate max-w-[105px]">${escapeHTML(profil.kepala_perpus)}</div>
               </div>
             </div>
           </div>
 
           ${includeBack ? `
-          <!-- SISI BELAKANG KARTU -->
-          <div class="member-card-surface border-2 border-slate-700 rounded-2xl overflow-hidden bg-slate-50 shadow-xs flex flex-col justify-between">
-            <div class="bg-slate-800 text-white px-4 py-2 text-[11px] font-extrabold tracking-wider uppercase flex items-center justify-between">
-              <span>TATA TERTIB PERPUSTAKAAN</span>
-              <span class="text-[9px] font-normal text-slate-300">Sisi Belakang</span>
-            </div>
-            <div class="p-4 text-[11px] text-slate-700 space-y-1.5 flex-1">
-              <ol class="list-decimal pl-4 space-y-1">
-                <li>Kartu ini wajib dibawa setiap kali berkunjung atau meminjam buku di perpustakaan.</li>
-                <li>Kartu anggota tidak boleh dipinjamkan kepada siswa/orang lain.</li>
-                <li>Maksimal peminjaman <strong>2 buku</strong> dengan jangka waktu <strong>7 hari</strong>.</li>
-                <li>Jaga kebersihan buku; dilarang mencoret, melipat, atau merobek halaman buku.</li>
-                <li>Jika kartu ini ditemukan, harap dikembalikan ke <strong>${escapeHTML(profil.nama_sekolah)}</strong>.</li>
+            <!-- SISI BELAKANG KARTU MINIMALIS -->
+            <div class="member-card-surface w-full max-w-[330px] border border-slate-300 rounded-xl overflow-hidden bg-white shadow-2xs flex flex-col justify-between">
+              <div class="bg-slate-800 text-white px-3 py-1.5 flex items-center justify-between text-[9px] font-bold tracking-wider uppercase">
+                <span>TATA TERTIB PERPUSTAKAAN</span>
+                <span class="text-slate-300 font-normal">SISI BELAKANG</span>
+              </div>
+              <ol class="px-3.5 py-2 text-[9px] text-slate-700 space-y-1 list-decimal list-inside leading-snug bg-white flex-1">
+                <li>Kartu wajib dibawa saat meminjam buku di perpustakaan.</li>
+                <li>Kartu tidak boleh dipinjamkan kepada siswa lain.</li>
+                <li>Batas peminjaman maksimal 7 hari dan wajib dikembalikan tepat waktu.</li>
+                <li>Jaga kebersihan buku; dilarang mencoret atau melipat halaman.</li>
               </ol>
+              <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[8px] text-slate-500 font-mono">
+                <span>${escapeHTML(profil.nama_sekolah)}</span>
+                <span>ID: #${String(anggota.id_anggota).padStart(4, '0')}</span>
+              </div>
             </div>
-            <div class="px-4 py-2 bg-white border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500">
-              <span>ID Anggota: #${String(anggota.id_anggota).padStart(4, '0')}</span>
-              <span class="font-mono font-semibold text-slate-700">${escapeHTML(anggota.nomor_induk)}</span>
-            </div>
-          </div>
           ` : ''}
         </div>
       `;
     }
 
     function openModalKartuAnggota(idAnggota) {
-      const anggota = DB.anggota.find(a => a.id_anggota === idAnggota);
+      const anggota = DB.anggota.find(a => a.id_anggota === Number(idAnggota));
       if (!anggota) return;
 
-      const riwayatPem = DB.peminjaman.filter(p => p.id_anggota === idAnggota);
-      let totalBukuPernahDipinjam = 0;
+      const riwayatPem = DB.peminjaman.filter(p => p.id_anggota === anggota.id_anggota);
       let sedangDipinjam = 0;
+      let totalBukuPernahDipinjam = 0;
+
       riwayatPem.forEach(p => {
         const dets = DB.detail_peminjaman.filter(d => d.id_peminjaman === p.id_peminjaman);
         totalBukuPernahDipinjam += dets.length;
@@ -2521,6 +2237,10 @@
                 ${anggota.status_aktif ? 'Aktif' : 'Nonaktif'}
               </div>
             </div>
+          </div>
+
+          <div id="single-card-print-area" class="flex justify-center">
+            ${buildMemberCardHTML(anggota, false)}
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 no-print">
@@ -2771,7 +2491,7 @@
                     onchange="UI_STATE.cetakIncludeBack = this.checked; renderCurrentRoute();"
                     class="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                   />
-                  <span>Sertakan Sisi Belakang (Tata Tertib)</span>
+                  <span>Sertakan Sisi Belakang</span>
                 </label>
               </div>
             </div>
@@ -2804,7 +2524,7 @@
               ${anggotaToPrint.length === 0 ? `
                 <div class="p-8 text-center text-sm text-slate-500">Tidak ada anggota aktif pada filter kelas yang dipilih.</div>
               ` : `
-                <div class="space-y-4">
+                <div class="grid grid-cols-1 ${UI_STATE.cetakIncludeBack ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-4">
                   ${anggotaToPrint.map(a => buildMemberCardHTML(a, UI_STATE.cetakIncludeBack)).join('')}
                 </div>
               `}
@@ -3054,7 +2774,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <!-- Kolom Kiri (7 kolom): Form Nama Sekolah & Logo -->
               <form onsubmit="saveSchoolSettings(event)" class="lg:col-span-7 space-y-4 text-xs sm:text-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div class="sm:col-span-2">
@@ -3083,7 +2802,6 @@
                   </div>
                 </div>
 
-                <!-- Pilihan Logo Sekolah -->
                 <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-bold text-slate-800 text-xs">Logo Sekolah / Perpustakaan</span>
@@ -3094,7 +2812,6 @@
                     </label>
                   </div>
 
-                  <!-- Preset Ikon SVG -->
                   <div>
                     <div class="text-[11px] text-slate-500 mb-1.5">Pilih Emblem Bawaan:</div>
                     <div class="flex flex-wrap gap-2">
@@ -3118,7 +2835,6 @@
                     </div>
                   </div>
 
-                  <!-- URL Gambar Eksternal -->
                   <div>
                     <label class="block text-[11px] text-slate-500 mb-1">Atau Masukkan URL Logo Sekolah (HTTPS):</label>
                     <input
@@ -3139,9 +2855,7 @@
                 </div>
               </form>
 
-              <!-- Kolom Kanan (5 kolom): Pratinjau & Pengaturan Tema -->
               <div class="lg:col-span-5 space-y-4">
-                <!-- Pratinjau Header -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                   <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pratinjau Kop &amp; Logo Sekolah</div>
                   <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center gap-3 shadow-2xs">
@@ -3155,7 +2869,6 @@
                   </div>
                 </div>
 
-                <!-- Pilihan Mode Terang / Gelap -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                   <div class="text-xs font-bold text-slate-800">Mode Tampilan Layar</div>
                   <div class="grid grid-cols-2 gap-2">
@@ -3186,7 +2899,6 @@
                   </div>
                 </div>
 
-                <!-- Pilihan Warna Aksen Utama -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                   <div class="text-xs font-bold text-slate-800">Warna Utama Aplikasi</div>
                   <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
